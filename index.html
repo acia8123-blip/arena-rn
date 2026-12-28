@@ -243,7 +243,7 @@ function show(name){
 }
 function feed(html){
   S.feed.push(html); if(S.feed.length>40)S.feed=S.feed.slice(-40);
-  paintFeed();
+  paintFeed(); saveSnapshot();
 }
 function paintFeed(){
   $("feed").innerHTML=S.feed.map(m=>'<div class="msg">'+m+"</div>").join("");
@@ -555,6 +555,7 @@ function onEvent(m){
     case "clear": strokes=[]; renderCanvas(); break;
     case "guess": {
       feed("<b>"+m.from+"</b> nebak: "+escapeHtml(m.text));
+      saveSnapshot();
       if(me===S.drawer&&S.phase==="playing"){
         const g=norm(m.text),w=norm(secret);
         if(g===w||g.replace(/ /g,"")===w.replace(/ /g,"")){
