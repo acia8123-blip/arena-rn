@@ -1111,7 +1111,10 @@ let lastResultRound=0;
 function applyState(){
   paintScores();paintFeed();paintPresence();paintModes();
   if(S.phase!=="playing")$("answerNote").textContent="";
-  if(S.phase==="lobby"){show("lobby");return;}
+  if(S.phase==="lobby"){
+    if(!S.ready[me]){$("readyBtn").disabled=false;$("readyBtn").textContent="Aku siap";}
+    show("lobby");return;
+  }
   show("game");
   const isDraw=S.kind==="gambar";
   $("chooseBox").classList.toggle("hidden",S.phase!=="choosing");
