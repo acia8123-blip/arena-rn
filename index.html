@@ -648,8 +648,9 @@ function paintFeed(){
   if(nearBottom)el.scrollTop=el.scrollHeight;
 }
 function paintScores(){
-  $("scoreR").querySelector("b").textContent=S.scores.R;
-  $("scoreN").querySelector("b").textContent=S.scores.N;
+  const live=(S.kind==="pukul"&&S.phase==="playing"&&S.q&&S.q.pts)?S.q.pts:{R:0,N:0};
+  $("scoreR").querySelector("b").textContent=S.scores.R+live.R;
+  $("scoreN").querySelector("b").textContent=S.scores.N+live.N;
   $("roundNum").textContent=S.round?Math.min(S.round,S.total)+"/"+S.total:"–";
   $("roundLabel").textContent=S.kind?KIND_LABEL[S.kind].toUpperCase():"RONDE";
   $("scoreR").classList.toggle("turn",S.phase==="playing"&&authority()==="R");
@@ -868,28 +869,6 @@ function makeQuestion(){
        chain:[start],turn:S.round%2===1?"R":"N",pts:{R:0,N:0},done:null};
     hostAnswer={};
   }
-  if(kind==="suit"){
-    const beats={"✊ Batu":"✌️ Gunting","✌️ Gunting":"✋ Kertas","✋ Kertas":"✊ Batu"};
-    const a=q.answers.R,b=q.answers.N;
-    title=(a||"—")+"  vs  "+(b||"—");
-    if(a&&b&&a===b){pts.R=30;pts.N=30;hand="seri";}
-    else if(a&&(!b||beats[a]===b)){pts.R=100;hand="R menang suit";}
-    else if(b&&(!a||beats[b]===a)){pts.N=100;hand="N menang suit";}
-    else hand="nggak ada yang suit";
-    detail=breakdown(pts,who=>q.answers[who]?escapeHtml(q.answers[who]):"nggak milih");
-  }else if(kind==="cepat"){
-    ["R","N"].forEach(who=>{if(q.early[who])pts[who]-=50;});
-    if(q.winner)pts[q.winner]+=100;
-    title=q.winner?q.winner+" paling cepat":"nggak ada yang dapat";
-    hand="siapa cepat";
-    detail=breakdown(pts,who=>q.early[who]?"kepencet duluan":who===q.winner?"pencet duluan pas hijau":"—");
-  }else if(kind==="sambung"){
-    pts.R=q.pts.R;pts.N=q.pts.N;
-    if(q.doneWho){pts[q.doneWho]+=50;}
-    title=q.chain.join(" → ");
-    hand=q.done||"sambung kata selesai";
-    detail=breakdown(pts,who=>q.pts[who]+" poin kata"+(who===q.doneWho?" + bonus 50":""));
-  }
   if(kind==="pukul"){
     q={kind,prompt:"Pukul yang muncul!",sub:"Kucing +10, bintang +20, bom −15. Yang duluan mukul yang dapat poinnya."};
     hostAnswer={};
@@ -1094,6 +1073,28 @@ function revealQuiz(emojiWinner){
     q={kind,prompt:"Sambung kata!",sub:"Kata berikutnya harus mulai dari huruf terakhir kata sebelumnya. Minimal 3 huruf, nggak boleh ngulang.",
        chain:[start],turn:S.round%2===1?"R":"N",pts:{R:0,N:0},done:null};
     hostAnswer={};
+  }
+  if(kind==="suit"){
+    const beats={"✊ Batu":"✌️ Gunting","✌️ Gunting":"✋ Kertas","✋ Kertas":"✊ Batu"};
+    const a=q.answers.R,b=q.answers.N;
+    title=(a||"—")+"  vs  "+(b||"—");
+    if(a&&b&&a===b){pts.R=30;pts.N=30;hand="seri";}
+    else if(a&&(!b||beats[a]===b)){pts.R=100;hand="R menang suit";}
+    else if(b&&(!a||beats[b]===a)){pts.N=100;hand="N menang suit";}
+    else hand="nggak ada yang suit";
+    detail=breakdown(pts,who=>q.answers[who]?escapeHtml(q.answers[who]):"nggak milih");
+  }else if(kind==="cepat"){
+    ["R","N"].forEach(who=>{if(q.early[who])pts[who]-=50;});
+    if(q.winner)pts[q.winner]+=100;
+    title=q.winner?q.winner+" paling cepat":"nggak ada yang dapat";
+    hand="siapa cepat";
+    detail=breakdown(pts,who=>q.early[who]?"kepencet duluan":who===q.winner?"pencet duluan pas hijau":"—");
+  }else if(kind==="sambung"){
+    pts.R=q.pts.R;pts.N=q.pts.N;
+    if(q.doneWho){pts[q.doneWho]+=50;}
+    title=q.chain.join(" → ");
+    hand=q.done||"sambung kata selesai";
+    detail=breakdown(pts,who=>q.pts[who]+" poin kata"+(who===q.doneWho?" + bonus 50":""));
   }
   if(kind==="suit"){
     const beats={"✊ Batu":"✌️ Gunting","✌️ Gunting":"✋ Kertas","✋ Kertas":"✊ Batu"};
