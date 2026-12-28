@@ -1,4 +1,4 @@
-const CACHE = "arena-rn-v6";
+const CACHE = "arena-rn-v7";
 const ASSETS = ["./", "./index.html", "./config.js", "./lib/supabase.js", "./lib/leaflet.js", "./lib/leaflet.css",
   "./fonts/fonts-local.css", "./fonts/caveat-normal-600.woff2",
   "./fonts/fraunces-italic-600.woff2", "./fonts/fraunces-normal-600.woff2",

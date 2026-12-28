@@ -672,7 +672,7 @@ function startSpawner(){
     const hole=Math.floor(Math.random()*9);
     const id=++spawnSeq;
     activeTargets[id]={hole,type,claimed:false};
-    send("spawn",{id,hole,type});
+    send("spawn",{id,hole,ttype:type});
     showTarget(id,hole,type);
     setTimeout(()=>{delete activeTargets[id];hideTarget(id);send("despawn",{id});},1150);
   };
@@ -712,6 +712,7 @@ function applyHitDone(id,who,pts,scores){
   const el=document.querySelector('.hole[data-target="'+id+'"]');
   if(el){el.classList.add(pts<0?"bombhit":"hit");
     setTimeout(()=>hideTarget(id),220);}
+  paintScores();
   const lr=$("liveR"),ln=$("liveN");
   if(lr)lr.textContent="R "+scores.R;
   if(ln)ln.textContent="N "+scores.N;
@@ -879,7 +880,10 @@ function applyState(){
     $("guessBox").classList.toggle("hidden",iDraw||S.phase!=="playing");
     requestAnimationFrame(renderCanvas);
   }
-  if(!isDraw&&S.q&&(S.phase==="playing"||S.phase==="result"))paintQuiz();
+  if(!isDraw&&S.q&&(S.phase==="playing"||S.phase==="result")){
+    if(S.kind==="pukul"&&S.phase==="result")$("quizBox").classList.add("hidden");
+    else paintQuiz();
+  }
   if(S.phase==="result"){
     $("resultHand").textContent=S.lastHand||"";
     $("resultWord").textContent=S.lastWord;
@@ -1162,8 +1166,8 @@ function onEvent(m){
       $("answerNote").textContent="";
       applyState();break;
     case "spawn":
-      activeTargets[m.id]={hole:m.hole,type:m.type};
-      showTarget(m.id,m.hole,m.type);break;
+      activeTargets[m.id]={hole:m.hole,type:m.ttype};
+      showTarget(m.id,m.hole,m.ttype);break;
     case "despawn":
       delete activeTargets[m.id];hideTarget(m.id);break;
     case "hit":
