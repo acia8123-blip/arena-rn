@@ -819,7 +819,7 @@ function paintQuiz(){
     extra.innerHTML='<div id="map"></div>';
     area.innerHTML=myAnswer===null&&S.phase==="playing"
       ?'<button class="btn pink" id="lockPin" disabled>Kunci jawaban</button>'
-      :'<p class="note center">'+(S.phase==="playing"?"Pin terkunci. Nunggu dia…":"")+"</p>";
+      :"";
     requestAnimationFrame(()=>initMap());
     const lock=$("lockPin");
     if(lock)lock.onclick=()=>{if(myPin)submitAnswer(myPin);};
