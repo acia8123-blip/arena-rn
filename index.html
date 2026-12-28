@@ -128,6 +128,22 @@ footer{text-align:center;color:#6f6450;font-size:12px;margin-top:34px;letter-spa
 .floatnote{position:fixed;left:50%;bottom:96px;transform:translateX(-50%) rotate(-3deg);z-index:50;
   font-family:Caveat,cursive;font-size:34px;color:var(--yellow);pointer-events:none;
   text-shadow:0 2px 10px rgba(0,0,0,.7);opacity:0;transition:opacity .25s}
+
+.exitbtn{padding:8px 14px;border-radius:6px;background:transparent;color:var(--pink);
+  border:1.5px solid var(--pinkdeep);font-weight:800;cursor:pointer;font-size:14px}
+.modal{position:fixed;inset:0;background:rgba(10,9,7,.78);z-index:60;display:flex;
+  align-items:center;justify-content:center;padding:20px}
+.modalbox{background:var(--board2);border:1.5px dashed var(--line);border-radius:14px;
+  padding:24px;max-width:400px;width:100%;text-align:center}
+.holes{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:16px 0}
+.hole{aspect-ratio:1/1;border-radius:50%;background:radial-gradient(ellipse at 50% 65%,#0d0b09 55%,#33291c 78%,#4a3a26 100%);
+  border:2px solid rgba(243,234,217,.16);display:flex;align-items:center;justify-content:center;
+  font-size:clamp(38px,12vw,56px);cursor:pointer;user-select:none;-webkit-user-select:none;touch-action:manipulation}
+.hole .target{display:block;transform:translateY(14px) scale(.6);opacity:0;transition:transform .12s,opacity .12s;pointer-events:none}
+.hole.up .target{transform:translateY(0) scale(1);opacity:1}
+.hole.hit{border-color:var(--green)}
+.hole.bombhit{border-color:var(--red)}
+.livescore{display:flex;justify-content:center;gap:26px;font-family:Fraunces,serif;font-size:24px;font-weight:900;margin:6px 0}
 @media (max-width:420px){.choices{grid-template-columns:1fr}.modes{grid-template-columns:1fr 1fr}}
 </style>
 </head>
@@ -135,7 +151,7 @@ footer{text-align:center;color:#6f6450;font-size:12px;margin-top:34px;letter-spa
 <div class="wrap">
   <div class="topbar">
     <div class="eyebrow">Arena tebak-tebakan · <b>R ♥ N</b></div>
-    <span class="stamp">live</span>
+    <span style="display:flex;gap:10px;align-items:center"><span class="stamp">live</span><button class="exitbtn hidden" id="exitBtn">Keluar</button></span>
   </div>
 
   <section id="screen-home">
@@ -246,6 +262,15 @@ footer{text-align:center;color:#6f6450;font-size:12px;margin-top:34px;letter-spa
 
   <footer>R ♥ N · ARENA SENDIRI</footer>
 </div>
+
+<div class="modal hidden" id="exitModal">
+  <div class="modalbox">
+    <h2>Keluar dari arena?</h2>
+    <p class="note" id="exitText">Ronde yang lagi jalan bakal berhenti. Dia bakal dikasih tahu kamu keluar.</p>
+    <button class="btn pink" id="exitYes">Iya, keluar</button>
+    <button class="btn ghost" id="exitNo">Nggak jadi, lanjut main</button>
+  </div>
+</div>
 <div class="floatnote" id="floatNote"></div>
 
 <script src="config.js"></script>
@@ -255,40 +280,43 @@ footer{text-align:center;color:#6f6450;font-size:12px;margin-top:34px;letter-spa
 "use strict";
 /* ================= data game ================= */
 const MODES=[
- {id:"mix",no:"00",name:"Mix Match",desc:"Semua game gantian dalam satu sesi. Yang paling seru.",total:6,wide:true},
- {id:"gambar",no:"01",name:"Gambar Live",desc:"Dia gambar, kamu nebak. Coretannya jalan langsung.",total:6},
- {id:"lokasi",no:"02",name:"Tebak Lokasi",desc:"Foto tempat di Indonesia, pasang pin di peta.",total:5},
- {id:"bahasa",no:"03",name:"Tebak Bahasa",desc:"Kalimat aneh, ini bahasa apa coba?",total:5},
- {id:"emoji",no:"04",name:"Tebak Emoji",desc:"Rangkaian emoji jadi frasa apa?",total:5},
- {id:"bendera",no:"05",name:"Tebak Bendera",desc:"Bendera negara mana ini?",total:5},
- {id:"harga",no:"06",name:"Tebak Harga",desc:"Kira-kira berapa harganya sekarang?",total:5}
+ {id:"mix",no:"00",name:"Mix Match",desc:"Semua game gantian dalam satu sesi. Yang paling seru.",total:10,wide:true},
+ {id:"gambar",no:"01",name:"Gambar Live",desc:"Dia gambar, kamu nebak. Coretannya jalan langsung.",total:10},
+ {id:"lokasi",no:"02",name:"Tebak Lokasi",desc:"Foto tempat di Indonesia, pasang pin di peta.",total:8},
+ {id:"bahasa",no:"03",name:"Tebak Bahasa",desc:"Kalimat aneh, ini bahasa apa coba?",total:8},
+ {id:"emoji",no:"04",name:"Tebak Emoji",desc:"Rangkaian emoji jadi frasa apa?",total:8},
+ {id:"bendera",no:"05",name:"Tebak Bendera",desc:"Bendera negara mana ini?",total:8},
+ {id:"harga",no:"06",name:"Tebak Harga",desc:"Kira-kira berapa harganya sekarang?",total:8},
+ {id:"pukul",no:"07",name:"Pukul-Pukul",desc:"Pukul kucing dan bintang yang muncul. Jangan kena bom.",total:3}
 ];
-const MIX=["gambar","lokasi","bahasa","emoji","bendera","harga"];
-const TIMES={gambar:90000,lokasi:75000,bahasa:30000,emoji:45000,bendera:20000,harga:30000};
-const KIND_LABEL={gambar:"Gambar Live",lokasi:"Tebak Lokasi",bahasa:"Tebak Bahasa",emoji:"Tebak Emoji",bendera:"Tebak Bendera",harga:"Tebak Harga"};
+const MIX=["gambar","lokasi","bahasa","emoji","pukul","bendera","harga","gambar","lokasi","pukul"];
+const TIMES={gambar:90000,lokasi:75000,bahasa:30000,emoji:45000,bendera:20000,harga:30000,pukul:30000};
+const KIND_LABEL={gambar:"Gambar Live",lokasi:"Tebak Lokasi",bahasa:"Tebak Bahasa",emoji:"Tebak Emoji",bendera:"Tebak Bendera",harga:"Tebak Harga",pukul:"Pukul-Pukul"};
 
 const WORDS=["apoteker","obat pusing","resep dokter","gitar akustik","senar putus","kucing bolu","pita merah","tas rotan","anak anjing","mie instan","es teh","bakso","sate padang","durian","rambutan","hujan deras","payung bocor","motor mogok","ban kempes","helm","lampu merah","jembatan","sawah","gunung","danau toba","kopi susu","nasi padang","rendang","sambal","kerupuk","telur dadar","wajan","kompor","kulkas","kipas angin","bantal","selimut","alarm pagi","kampus","buku tebal","pulpen habis","charger hp","kuota habis","sinyal hilang","video call","voice note","stiker wa","pelukan","pegangan tangan","kereta api","stasiun","tiket bus","koper","foto blur","cermin","sisir","lipstik","parfum","sepatu baru","kaos kaki bolong","jas hujan","petir","pelangi","bintang jatuh","bulan purnama","matahari terbit","pantai","pasir","kerang","kepiting","ubur ubur","lumba lumba","paus","hiu","penyu","burung hantu","kupu kupu","lebah","semut","nyamuk","cicak","kodok","ular","gajah","jerapah","panda","koala","penguin","pohon natal","kado natal","sinterklas","rusa kutub","laut","kapal karam","warung kopi","gorengan","martabak","seblak","ayam geprek","nasi goreng","soto ayam","bubur ayam","ketupat","es kelapa","jus alpukat","boba","roti bakar","pisang goreng","jagung bakar","ikan bakar","udang","cumi","mata ngantuk","perut bunyi","senyum malu","pipi merah","tangan dingin","jaket tebal","sepatu basah","jalan becek","lampu mati","pintu terkunci","kunci hilang","dompet kosong","celengan ayam","hari libur","piknik","tenda","api unggun","hutan","air terjun","sungai","perahu","layang layang","balon udara","pesawat kertas","roket","awan","bulan sabit","salju","es batu","lilin","korek api"];
+const WORDS_EXTRA=["tenda biru","kunci motor","helm proyek","sepatu roda","layangan putus","balon sabun","permen karet","es krim coklat","donat gula","roti tawar","selai stroberi","susu kotak","teh botol","kopi hitam","gula aren","garam dapur","cabai rawit","bawang merah","tomat","wortel","kentang goreng","ayam bakar","ikan asin","telur puyuh","keju","mentega","tepung terigu","panci","penggorengan","sendok garpu","piring retak","gelas pecah","botol minum","tas sekolah","buku tulis","penghapus","penggaris","gunting","lem kertas","stapler","kalkulator","jam dinding","jam tangan","kalender","cermin retak","sisir rambut","sikat gigi","pasta gigi","sabun mandi","sampo","handuk","baju basah","celana pendek","rok panjang","topi jerami","kacamata hitam","payung lipat","jas almamater","sepatu boot","sandal jepit","kaos kaki","sarung tangan","masker kain","helm sepeda","sepeda lipat","becak","angkot","ojek online","truk sampah","mobil polisi","ambulans","pemadam kebakaran","pesawat terbang","helikopter","kapal selam","perahu layar","rakit bambu","jembatan gantung","menara jam","kincir angin","sumur tua","pohon mangga","pohon kelapa","bunga matahari","mawar merah","melati","anggrek","kaktus","daun pisang","buah naga","mangga muda","jeruk nipis","apel merah","anggur ungu","semangka","nanas","pepaya","alpukat","stroberi","kucing oren","anjing kampung","ayam jago","bebek","kambing","sapi perah","kerbau","kuda poni","monyet","harimau","singa","zebra","badak","kanguru","beruang","rusa","tupai","kelinci","hamster","ikan mas","ikan lele","gurita","bintang laut","kuda laut","burung merpati","ayam kampung","telur ayam","sarang burung","jaring laba laba","kupu kupu malam","kunang kunang","capung","belalang","kecoa","tikus","ular sawah","buaya","kura kura","katak hijau","ikan hiu","paus biru","lumba lumba","penguin kecil","burung hantu","elang","merak","flamingo","angsa putih","rumah pohon","pondok bambu","gubuk sawah","warung nasi","pasar malam","taman bermain","kolam renang","lapangan bola","gawang","bola basket","raket bulutangkis","shuttlecock","papan catur","dadu","kartu remi","puzzle","boneka beruang","mobil mainan","kereta mainan","balok kayu","yoyo","gasing","kelereng","petasan","kembang api","lampion","lentera","obor","api unggun","tenda camping","ransel gunung","kompas","peta harta karun","teropong","kamera film","tripod","mikrofon","speaker","headphone","radio tua","televisi","remote tv","kipas angin","ac bocor","lampu neon","senter","baterai","kabel charger","powerbank","laptop","mouse komputer","keyboard","printer","flashdisk","router wifi","antena tv","parabola","mesin cuci","setrika","vacuum cleaner","sapu lidi","pel lantai","ember","gayung","keran air","shower","bak mandi","toilet duduk","wastafel","cermin kamar mandi","lemari pakaian","meja belajar","kursi goyang","sofa empuk","karpet merah","tirai jendela","pot bunga","tanaman hias","pagar kayu","gerbang besi","atap genteng","tangga kayu","pintu gerbang","jendela kaca","balkon","teras rumah","garasi motor","kandang ayam","kolam ikan","sumur bor","tangki air","panel surya","turbin angin","bendungan","sungai kering","air terjun","gua batu","tebing curam","padang rumput","hutan pinus","kebun teh","ladang jagung","sawah terasering","tambak garam","pelabuhan","mercusuar","dermaga kayu","pasar ikan","pelelangan","stasiun kereta","halte bus","bandara","terminal","perempatan jalan","zebra cross","trotoar","got mampet","tiang listrik","kabel kusut","pohon tumbang","banjir rob","longsor","gempa bumi","gunung meletus","tsunami","puting beliung","hujan es","kabut pagi","embun","salju turun","es krim leleh","coklat batangan","permen lolipop","keripik singkong","kacang goreng","kuaci","popcorn","sosis bakar","nugget ayam","dimsum","sushi","ramen","pizza keju","burger ayam","kentang tumbuk","salad buah","sup ayam","bubur kacang hijau","kolak pisang","cendol","es campur","soda gembira","air kelapa muda","jus mangga","smoothie stroberi","teh tarik","kopi tubruk","wedang jahe","jamu kunyit","obat batuk","vitamin c","plester luka","termometer","stetoskop","jarum suntik","infus","kursi roda","tongkat jalan","kacamata baca","alat bantu dengar","gigi palsu","rambut palsu","topeng monyet","badut ulang tahun","sulap kartu","sirkus","akrobat","juggling bola","tarian tradisional","wayang kulit","gamelan","angklung","rebana","gendang","seruling bambu","biola","piano","drum","trompet","saksofon","harmonika","ukulele","bass gitar","mic karaoke","panggung konser","tiket konser","poster film","bioskop","layar tancap","kamera pengawas","sidik jari","kunci gembok","brankas","celengan babi","dompet kulit","tas selempang","koper besar","paspor","tiket pesawat","boarding pass","peta dunia","globe","teleskop","mikroskop","tabung reaksi","labu erlenmeyer","jas lab","sarung tangan karet","masker oksigen","tabung gas","kompor gas","rice cooker","blender","oven listrik","kulkas dua pintu","freezer","dispenser air","galon air","teko listrik","cangkir teh","mug kopi","tatakan gelas","nampan","talenan","pisau dapur","parutan keju","saringan teh","centong nasi","spatula","wok pan","panci presto","kukusan bambu","lesung batu","cobek sambal","ulekan","timbangan dapur","jam pasir","stopwatch","peluit wasit","medali emas","piala juara","bendera merah putih","umbul umbul","panggung tujuh belasan","lomba balap karung","panjat pinang","tarik tambang","makan kerupuk","balap kelereng","estafet air"];
+WORDS.push(...WORDS_EXTRA);
 const COLORS=["#26221c","#d64550","#e07b24","#e3b505","#2f9e44","#1971c2","#7048e8","#d96f8c","#8a5a2b"];
 const PAPER="#f7efdd";
 
 const W="https://thumb.wikimedia.org/wikipedia/commons/thumb/";
 const LOKASI=[
- {name:"Monumen Nasional, Jakarta",lat:-6.1754,lon:106.8272,img:W+"4/49/Monumen_Nasional%2C_Jakarta%2C_Indonesia.jpg/960px-Monumen_Nasional%2C_Jakarta%2C_Indonesia.jpg",credit:"Monumen Nasional, Jakarta, Indonesia · Wikimedia Commons (CC BY-SA 4.0)"},
- {name:"Candi Borobudur, Magelang",lat:-7.6079,lon:110.2038,img:W+"2/25/Pradaksina.jpg/960px-Pradaksina.jpg",credit:"Pradaksina · Wikimedia Commons"},
- {name:"Candi Prambanan, Yogyakarta",lat:-7.7520,lon:110.4915,img:W+"6/66/Yogyakarta_Indonesia_Prambanan-temple-complex-02.jpg/960px-Yogyakarta_Indonesia_Prambanan-temple-complex-02.jpg",credit:"Prambanan temple complex · Wikimedia Commons"},
- {name:"Danau Toba, Sumatera Utara",lat:2.6845,lon:98.8756,img:W+"c/c4/Lake_Toba_and_the_surrounding_hills.jpg/960px-Lake_Toba_and_the_surrounding_hills.jpg",credit:"Lake Toba and the surrounding hills · Wikimedia Commons"},
- {name:"Jam Gadang, Bukittinggi",lat:-0.3055,lon:100.3692,img:W+"4/48/Jam_Gadang%2C_Bukittinggi%2C_2016-02-12_01.jpg/960px-Jam_Gadang%2C_Bukittinggi%2C_2016-02-12_01.jpg",credit:"Jam Gadang, Bukittinggi · Wikimedia Commons"},
- {name:"Jembatan Ampera, Palembang",lat:-2.9910,lon:104.7630,img:W+"d/da/Ampera_Bridge%2C_Palembang%2C_South_Sumatra_%28December_2019%29.jpg/960px-Ampera_Bridge%2C_Palembang%2C_South_Sumatra_%28December_2019%29.jpg",credit:"Ampera Bridge, Palembang · Wikimedia Commons (CC BY 4.0)"},
- {name:"Pantai Kuta, Bali",lat:-8.7184,lon:115.1686,img:W+"b/bf/Pantai_Kuta_sejuta_cinta.jpg/960px-Pantai_Kuta_sejuta_cinta.jpg",credit:"Pantai Kuta sejuta cinta · Wikimedia Commons"},
- {name:"Gunung Bromo, Jawa Timur",lat:-7.9425,lon:112.9530,img:W+"7/7d/Mount_Bromo_at_sunrise%2C_showing_its_volcanoes_and_Mount_Semeru_%28background%29.jpg/960px-Mount_Bromo_at_sunrise%2C_showing_its_volcanoes_and_Mount_Semeru_%28background%29.jpg",credit:"Mount Bromo at sunrise · Wikimedia Commons"},
- {name:"Tugu Yogyakarta",lat:-7.7831,lon:110.3670,img:W+"1/1a/Yogyakarta_Indonesia_Tugu-Yogyakarta-01.jpg/960px-Yogyakarta_Indonesia_Tugu-Yogyakarta-01.jpg",credit:"Tugu Yogyakarta · Wikimedia Commons"},
- {name:"Tugu Pahlawan, Surabaya",lat:-7.2458,lon:112.7378,img:W+"3/3e/Tugu_Pahlawan_Surabaya.jpg/960px-Tugu_Pahlawan_Surabaya.jpg",credit:"Tugu Pahlawan Surabaya · Wikimedia Commons"},
- {name:"Lawang Sewu, Semarang",lat:-6.9840,lon:110.4100,img:W+"9/92/Lawang_Sewu_Semarang_Indonesia_1.jpg/960px-Lawang_Sewu_Semarang_Indonesia_1.jpg",credit:"Lawang Sewu Semarang · Wikimedia Commons (CC BY 4.0)"},
- {name:"Istana Maimun, Medan",lat:3.5750,lon:98.6830,img:W+"6/6c/Maimun_Palace_Medan_Indonesia.jpg/960px-Maimun_Palace_Medan_Indonesia.jpg",credit:"Maimun Palace Medan · Wikimedia Commons (CC BY-SA 4.0)"},
- {name:"Gedung Sate, Bandung",lat:-6.9020,lon:107.6180,img:W+"0/01/Gedung_Sate_Bandung.jpg/960px-Gedung_Sate_Bandung.jpg",credit:"Gedung Sate Bandung · Wikimedia Commons (CC BY-SA 3.0)"},
- {name:"Tanah Lot, Bali",lat:-8.6210,lon:115.0870,img:W+"f/f5/Tanah_Lot%2C_Bali%2C_Indonesia%2C_20220827_1008_1159.jpg/960px-Tanah_Lot%2C_Bali%2C_Indonesia%2C_20220827_1008_1159.jpg",credit:"Tanah Lot, Bali · Wikimedia Commons (CC BY-SA 4.0)"},
- {name:"Piaynemo, Raja Ampat",lat:-0.5610,lon:130.2710,img:W+"a/a7/Pulau_Piaynemo%2C_Raja_Ampat.jpg/960px-Pulau_Piaynemo%2C_Raja_Ampat.jpg",credit:"Pulau Piaynemo, Raja Ampat · Wikimedia Commons (CC BY-SA 4.0)"},
- {name:"Pulau Bunaken, Manado",lat:1.6220,lon:124.7580,img:W+"5/5a/Sunset_at_Bunaken_Island%2C_Sulawesi%2C_2016.jpg/960px-Sunset_at_Bunaken_Island%2C_Sulawesi%2C_2016.jpg",credit:"Sunset at Bunaken Island · Wikimedia Commons (CC BY 2.0)"}
+ {name:"Monumen Nasional, Jakarta",lat:-6.1754,lon:106.8272,img:W+"4/49/Monumen_Nasional%2C_Jakarta%2C_Indonesia.jpg/500px-Monumen_Nasional%2C_Jakarta%2C_Indonesia.jpg",credit:"Monumen Nasional, Jakarta, Indonesia · Wikimedia Commons (CC BY-SA 4.0)"},
+ {name:"Candi Borobudur, Magelang",lat:-7.6079,lon:110.2038,img:W+"2/25/Pradaksina.jpg/500px-Pradaksina.jpg",credit:"Pradaksina · Wikimedia Commons"},
+ {name:"Candi Prambanan, Yogyakarta",lat:-7.7520,lon:110.4915,img:W+"6/66/Yogyakarta_Indonesia_Prambanan-temple-complex-02.jpg/500px-Yogyakarta_Indonesia_Prambanan-temple-complex-02.jpg",credit:"Prambanan temple complex · Wikimedia Commons"},
+ {name:"Danau Toba, Sumatera Utara",lat:2.6845,lon:98.8756,img:W+"c/c4/Lake_Toba_and_the_surrounding_hills.jpg/500px-Lake_Toba_and_the_surrounding_hills.jpg",credit:"Lake Toba and the surrounding hills · Wikimedia Commons"},
+ {name:"Jam Gadang, Bukittinggi",lat:-0.3055,lon:100.3692,img:W+"4/48/Jam_Gadang%2C_Bukittinggi%2C_2016-02-12_01.jpg/500px-Jam_Gadang%2C_Bukittinggi%2C_2016-02-12_01.jpg",credit:"Jam Gadang, Bukittinggi · Wikimedia Commons"},
+ {name:"Jembatan Ampera, Palembang",lat:-2.9910,lon:104.7630,img:W+"d/da/Ampera_Bridge%2C_Palembang%2C_South_Sumatra_%28December_2019%29.jpg/500px-Ampera_Bridge%2C_Palembang%2C_South_Sumatra_%28December_2019%29.jpg",credit:"Ampera Bridge, Palembang · Wikimedia Commons (CC BY 4.0)"},
+ {name:"Pantai Kuta, Bali",lat:-8.7184,lon:115.1686,img:W+"b/bf/Pantai_Kuta_sejuta_cinta.jpg/500px-Pantai_Kuta_sejuta_cinta.jpg",credit:"Pantai Kuta sejuta cinta · Wikimedia Commons"},
+ {name:"Gunung Bromo, Jawa Timur",lat:-7.9425,lon:112.9530,img:W+"7/7d/Mount_Bromo_at_sunrise%2C_showing_its_volcanoes_and_Mount_Semeru_%28background%29.jpg/500px-Mount_Bromo_at_sunrise%2C_showing_its_volcanoes_and_Mount_Semeru_%28background%29.jpg",credit:"Mount Bromo at sunrise · Wikimedia Commons"},
+ {name:"Tugu Yogyakarta",lat:-7.7831,lon:110.3670,img:W+"1/1a/Yogyakarta_Indonesia_Tugu-Yogyakarta-01.jpg/500px-Yogyakarta_Indonesia_Tugu-Yogyakarta-01.jpg",credit:"Tugu Yogyakarta · Wikimedia Commons"},
+ {name:"Tugu Pahlawan, Surabaya",lat:-7.2458,lon:112.7378,img:W+"3/3e/Tugu_Pahlawan_Surabaya.jpg/500px-Tugu_Pahlawan_Surabaya.jpg",credit:"Tugu Pahlawan Surabaya · Wikimedia Commons"},
+ {name:"Lawang Sewu, Semarang",lat:-6.9840,lon:110.4100,img:W+"9/92/Lawang_Sewu_Semarang_Indonesia_1.jpg/500px-Lawang_Sewu_Semarang_Indonesia_1.jpg",credit:"Lawang Sewu Semarang · Wikimedia Commons (CC BY 4.0)"},
+ {name:"Istana Maimun, Medan",lat:3.5750,lon:98.6830,img:W+"6/6c/Maimun_Palace_Medan_Indonesia.jpg/500px-Maimun_Palace_Medan_Indonesia.jpg",credit:"Maimun Palace Medan · Wikimedia Commons (CC BY-SA 4.0)"},
+ {name:"Gedung Sate, Bandung",lat:-6.9020,lon:107.6180,img:W+"0/01/Gedung_Sate_Bandung.jpg/500px-Gedung_Sate_Bandung.jpg",credit:"Gedung Sate Bandung · Wikimedia Commons (CC BY-SA 3.0)"},
+ {name:"Tanah Lot, Bali",lat:-8.6210,lon:115.0870,img:W+"f/f5/Tanah_Lot%2C_Bali%2C_Indonesia%2C_20220827_1008_1159.jpg/500px-Tanah_Lot%2C_Bali%2C_Indonesia%2C_20220827_1008_1159.jpg",credit:"Tanah Lot, Bali · Wikimedia Commons (CC BY-SA 4.0)"},
+ {name:"Piaynemo, Raja Ampat",lat:-0.5610,lon:130.2710,img:W+"a/a7/Pulau_Piaynemo%2C_Raja_Ampat.jpg/500px-Pulau_Piaynemo%2C_Raja_Ampat.jpg",credit:"Pulau Piaynemo, Raja Ampat · Wikimedia Commons (CC BY-SA 4.0)"},
+ {name:"Pulau Bunaken, Manado",lat:1.6220,lon:124.7580,img:W+"5/5a/Sunset_at_Bunaken_Island%2C_Sulawesi%2C_2016.jpg/500px-Sunset_at_Bunaken_Island%2C_Sulawesi%2C_2016.jpg",credit:"Sunset at Bunaken Island · Wikimedia Commons (CC BY 2.0)"}
 ];
 
 const BAHASA=[
@@ -395,6 +423,7 @@ let S=null,secret="",hostAnswer=null,myAnswer=null;
 let strokes=[],curColor=0,curSize=13,drawing=null,pendingPts=[],flushTimer=null;
 let timerInt=null,paused=false,pauseRemaining=0,autoHintStage=0;
 let map=null,mapMarkers=[],myPin=null;
+let spawnInt=null,spawnSeq=0,activeTargets={};
 
 function freshState(){
   return {phase:"lobby",mode:"mix",round:0,total:6,scores:{R:0,N:0},drawer:"R",
@@ -537,6 +566,7 @@ function enterRoom(code,who){
     "masuk arena kita yuk, klik ini aja langsung main:\n"+link);
   history.replaceState(null,"","?room="+room+"&as="+me);
   show("lobby");paintModes();paintPresence();paintScores();
+  $("exitBtn").classList.remove("hidden");
   connect().then(async()=>{
     const snap=await loadSnapshot();
     if(snap&&snap.state&&snap.state.phase){
@@ -569,7 +599,7 @@ function startRound(){
   $("pauseBanner").classList.add("hidden");
   if(S.kind==="gambar"){
     S.drawer=S.round%2===1?"R":"N";
-    S.phase="choosing";strokes=[];secret="";
+    S.phase="choosing";strokes=[];secret="";S.deadline=now()+30000;
     send("state",{state:S,strokes:[]});saveSnapshot();applyState();
     return;
   }
@@ -618,12 +648,74 @@ function makeQuestion(){
        min:p.min,max:p.max};
     hostAnswer={price:p.price};
   }
+  if(kind==="pukul"){
+    q={kind,prompt:"Pukul yang muncul!",sub:"Kucing +10, bintang +20, bom −15. Yang duluan mukul yang dapat poinnya."};
+    hostAnswer={};
+    q.pts={R:0,N:0};
+  }
   q.answers={};q.times={};
   S.q=q;S.phase="playing";S.deadline=now()+TIMES[kind];
   try{localStorage.setItem("arena-answer-"+room,JSON.stringify({round:S.round,hostAnswer}));}catch(e){}
   feed("<b>Ronde "+S.round+"</b> · "+KIND_LABEL[kind]);
   send("question",{state:S});
   saveSnapshot();applyState();
+  if(kind==="pukul")startSpawner();
+}
+function startSpawner(){
+  clearInterval(spawnInt);
+  if(me!=="R")return;
+  spawnSeq=0;
+  const spawn=()=>{
+    if(!S||S.kind!=="pukul"||S.phase!=="playing"||paused)return;
+    const roll=Math.random();
+    const type=roll<0.16?"bomb":roll<0.42?"star":"cat";
+    const hole=Math.floor(Math.random()*9);
+    const id=++spawnSeq;
+    activeTargets[id]={hole,type,claimed:false};
+    send("spawn",{id,hole,type});
+    showTarget(id,hole,type);
+    setTimeout(()=>{delete activeTargets[id];hideTarget(id);send("despawn",{id});},1150);
+  };
+  spawn();
+  spawnInt=setInterval(spawn,720);
+}
+function showTarget(id,hole,type){
+  const el=document.querySelector('.hole[data-hole="'+hole+'"]');
+  if(!el)return;
+  el.classList.add("up");el.dataset.target=id;el.dataset.type=type;
+  el.querySelector(".target").textContent=type==="bomb"?"💣":type==="star"?"⭐":"🐱";
+}
+function hideTarget(id){
+  const el=document.querySelector('.hole[data-target="'+id+'"]');
+  if(el){el.classList.remove("up","hit","bombhit");delete el.dataset.target;}
+}
+function tapHole(el){
+  if(!S||S.kind!=="pukul"||S.phase!=="playing"||paused)return;
+  const id=+el.dataset.target;if(!id)return;
+  el.classList.remove("up");
+  if(me==="R")recordHit("R",id);
+  else send("hit",{id});
+}
+function recordHit(who,id){
+  if(me!=="R"||!S.q||S.phase!=="playing")return;
+  const t=activeTargets[id];
+  if(!t||t.claimed)return;
+  t.claimed=true;
+  const pts=t.type==="bomb"?-15:t.type==="star"?20:10;
+  S.q.pts[who]+=pts;
+  send("hit_done",{id,who,pts,scores:S.q.pts});
+  applyHitDone(id,who,pts,S.q.pts);
+  saveSnapshot();
+}
+function applyHitDone(id,who,pts,scores){
+  if(S.q)S.q.pts=scores;
+  const el=document.querySelector('.hole[data-target="'+id+'"]');
+  if(el){el.classList.add(pts<0?"bombhit":"hit");
+    setTimeout(()=>hideTarget(id),220);}
+  const lr=$("liveR"),ln=$("liveN");
+  if(lr)lr.textContent="R "+scores.R;
+  if(ln)ln.textContent="N "+scores.N;
+  if(who===me)floatNote(pts<0?"kena bom "+pts:"+"+pts);
 }
 function restoreHostAnswer(){
   if(hostAnswer)return;
@@ -710,6 +802,13 @@ function revealQuiz(emojiWinner){
     q.credit=hostAnswer.credit;
     detail=breakdown(pts,who=>dist[who]===undefined?"nggak jawab":
       "meleset "+(dist[who]<1?Math.round(dist[who]*1000)+" m":Math.round(dist[who])+" km"));
+  }
+  if(kind==="pukul"){
+    pts.R=q.pts.R;pts.N=q.pts.N;
+    title="Pukul-Pukul selesai";
+    hand=pts.R===pts.N?"seri, sama-sama cepat":(pts.R>pts.N?"R lebih cepat":"N lebih cepat");
+    detail=breakdown(pts,who=>"poin pukulan ronde ini");
+    clearInterval(spawnInt);
   }
   S.scores.R+=pts.R;S.scores.N+=pts.N;
   S.phase="result";S.lastWord=title;S.lastHand=hand;
@@ -813,14 +912,38 @@ function paintQuiz(){
   media.innerHTML="";extra.innerHTML="";area.innerHTML="";choices.innerHTML="";
   choices.classList.add("hidden");
 
+  if(S.kind==="pukul"){
+    extra.innerHTML='<div class="livescore"><span id="liveR">R '+(q.pts?q.pts.R:0)+
+      '</span><span id="liveN">N '+(q.pts?q.pts.N:0)+'</span></div>';
+    area.innerHTML='<div class="holes">'+
+      Array.from({length:9},(_,i)=>'<div class="hole" data-hole="'+i+'"><span class="target"></span></div>').join("")+"</div>";
+    area.querySelectorAll(".hole").forEach(el=>{
+      el.addEventListener("pointerdown",e=>{e.preventDefault();tapHole(el);});
+    });
+    if(me==="R"&&S.phase==="playing"&&!spawnInt)startSpawner();
+    return;
+  }
   if(S.kind==="lokasi"){
-    media.innerHTML='<img class="photo" src="'+q.img+'" alt="Foto tempat yang harus ditebak">'+
+    media.innerHTML='<img class="photo" id="locPhoto" src="'+q.img+'" alt="Foto tempat yang harus ditebak" decoding="async" fetchpriority="high">'+
       '<div class="credit">'+escapeHtml(q.credit)+"</div>";
-    extra.innerHTML='<div id="map"></div>';
+    extra.innerHTML='<div id="map"></div><p class="small center" id="mapNote">Petanya dimuat setelah fotonya kebuka, biar ringan.</p>';
+    const photo=$("locPhoto");
+    const showMap=()=>{const n=$("mapNote");if(n)n.remove();initMap();};
+    if(photo.complete&&photo.naturalWidth)showMap();
+    else{
+      photo.onload=showMap;
+      photo.onerror=()=>{
+        const n=$("mapNote");
+        if(n)n.innerHTML='Fotonya gagal kebuka, jaringan lagi lelet. <button class="tool" id="retryPhoto">Muat ulang foto</button>';
+        const rb=$("retryPhoto");
+        if(rb)rb.onclick=()=>{photo.src=q.img+(q.img.includes("?")?"&":"?")+"r="+Date.now();};
+        initMap();
+      };
+      setTimeout(()=>{if($("mapNote"))showMap();},4000);
+    }
     area.innerHTML=myAnswer===null&&S.phase==="playing"
       ?'<button class="btn pink" id="lockPin" disabled>Kunci jawaban</button>'
       :"";
-    requestAnimationFrame(()=>initMap());
     const lock=$("lockPin");
     if(lock)lock.onclick=()=>{if(myPin)submitAnswer(myPin);};
     return;
@@ -976,13 +1099,18 @@ function endDrawRound(correct){
 function startTimer(){
   clearInterval(timerInt);
   const tick=()=>{
-    if(!S||S.phase!=="playing"){$("timerBar").style.width="0%";return;}
-    const total=TIMES[S.kind]||90000;
+    if(!S||(S.phase!=="playing"&&S.phase!=="choosing")){$("timerBar").style.width="0%";return;}
+    const total=S.phase==="choosing"?30000:(TIMES[S.kind]||90000);
     const remain=paused?pauseRemaining:Math.max(0,S.deadline-now());
     $("timerBar").style.width=(remain/total*100)+"%";
     $("timerBar").style.background=remain<15000?"var(--pinkdeep)":"var(--yellow)";
     if(me===authority()&&!paused){
-      if(S.kind==="gambar"){
+      if(S.phase==="choosing"){
+        if(remain<=0&&me===S.drawer){
+          const i=Math.floor(Math.random()*WORDS.length);
+          chooseWord(WORDS[i],i);
+        }
+      }else if(S.kind==="gambar"){
         const stage=remain<20000?2:remain<45000?1:0;
         if(stage>autoHintStage){
           autoHintStage=stage;S.hints=Math.max(S.hints,stage);
@@ -1033,6 +1161,24 @@ function onEvent(m){
       $("pauseBanner").classList.add("hidden");
       $("answerNote").textContent="";
       applyState();break;
+    case "spawn":
+      activeTargets[m.id]={hole:m.hole,type:m.type};
+      showTarget(m.id,m.hole,m.type);break;
+    case "despawn":
+      delete activeTargets[m.id];hideTarget(m.id);break;
+    case "hit":
+      if(me==="R")recordHit(m.from,m.id);break;
+    case "hit_done":
+      applyHitDone(m.id,m.who,m.pts,m.scores);break;
+    case "leave":
+      partnerOnline=false;paused=false;clearInterval(spawnInt);spawnInt=null;
+      $("pauseBanner").classList.add("hidden");
+      S={...freshState(),mode:S.mode,total:S.total,scores:S.scores};
+      $("readyBtn").disabled=false;$("readyBtn").textContent="Aku siap";
+      applyState();
+      $("lobbyNote").textContent=m.from+" keluar dari arena. Kirim link lagi kalau mau main lagi.";
+      floatNote(m.from+" keluar");
+      break;
     case "answer":
       if(me==="R")recordAnswer(m.from,m.value,m.elapsed);
       break;
@@ -1236,6 +1382,22 @@ $("guessBtn").onclick=submitGuess;
 $("guessInput").addEventListener("keydown",e=>{if(e.key==="Enter")submitGuess();});
 $("hintBtn").onclick=()=>send("hint_request",{});
 $("nextBtn").onclick=nextRound;
+$("exitBtn").onclick=()=>$("exitModal").classList.remove("hidden");
+$("exitNo").onclick=()=>$("exitModal").classList.add("hidden");
+$("exitYes").onclick=()=>{
+  $("exitModal").classList.add("hidden");
+  send("leave",{});
+  clearInterval(spawnInt);spawnInt=null;clearInterval(timerInt);
+  if(channel){try{sb.removeChannel(channel);}catch(e){}channel=null;}
+  if(bc){bc.close();bc=null;}
+  partnerOnline=false;paused=false;
+  room=null;me=null;S=freshState();strokes=[];
+  $("exitBtn").classList.add("hidden");
+  $("readyBtn").disabled=false;$("readyBtn").textContent="Aku siap";
+  history.replaceState(null,"",location.pathname);
+  show("home");
+  $("homeNote").textContent="Kamu sudah keluar dari arena.";
+};
 $("rematchBtn").onclick=()=>{
   if(me!=="R"){floatNote("nanti R yang mulai lagi");return;}
   startMatch();
