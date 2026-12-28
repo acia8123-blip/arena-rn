@@ -1,0 +1,786 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#171512">
+<title>Arena R ♥ N</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="fonts/fonts-local.css">
+<style>
+:root{
+  --board:#171512; --board2:#201d18; --chalk:#f3ead9; --dim:#b7ab94;
+  --pink:#efa8ba; --pinkdeep:#d96f8c; --yellow:#f2cf6b; --green:#9fd3a8;
+  --paper:#f7efdd; --ink:#26221c; --line:rgba(243,234,217,.28);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0}
+body{background:var(--board);color:var(--chalk);min-height:100dvh;
+  font-family:ui-rounded,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.5;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .05 0'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)'/%3E%3C/svg%3E")}
+.wrap{max-width:580px;margin:0 auto;padding:20px 18px 48px;position:relative}
+.eyebrow{letter-spacing:.32em;font-size:11px;color:var(--dim);text-transform:uppercase}
+.eyebrow b{color:var(--pink)}
+h1{font-family:Fraunces,Georgia,serif;font-weight:900;font-size:clamp(44px,13vw,68px);
+  line-height:.98;margin:10px 0 6px;letter-spacing:-.01em}
+h1 .p{color:var(--pink)} h1 .y{color:var(--yellow);font-style:italic;font-weight:600}
+h2{font-family:Fraunces,Georgia,serif;font-size:28px;margin:0 0 8px;line-height:1.1}
+.hand{font-family:Caveat,cursive;font-size:24px;color:var(--yellow)}
+.note{color:var(--dim);line-height:1.55;font-size:15px}
+.note b{color:var(--chalk)}
+.stamp{display:inline-block;border:2px solid var(--pinkdeep);color:var(--pink);
+  padding:2px 10px;border-radius:3px;transform:rotate(-3deg);font-weight:800;
+  letter-spacing:.18em;font-size:12px;text-transform:uppercase}
+.btn{display:block;width:100%;margin:12px 0;padding:16px 18px;border-radius:6px;cursor:pointer;
+  background:var(--chalk);color:var(--ink);border:1.5px solid #000;font-size:17px;font-weight:800;
+  box-shadow:4px 4px 0 var(--pinkdeep);text-align:center;text-decoration:none}
+.btn:active{transform:translate(2px,2px);box-shadow:2px 2px 0 var(--pinkdeep)}
+.btn.pink{background:var(--pink)} .btn.yellow{background:var(--yellow);box-shadow:4px 4px 0 #8a6d1f}
+.btn.ghost{background:transparent;color:var(--chalk);border:1.5px dashed var(--line);box-shadow:none}
+.btn.small{padding:11px 12px;font-size:14px}
+.btn:disabled{opacity:.45;cursor:default}
+.row{display:flex;gap:12px}.row>*{flex:1}
+.panel{border:1.5px dashed var(--line);border-radius:10px;padding:18px;margin:18px 0;background:rgba(255,255,255,.015)}
+input[type=text]{width:100%;padding:15px;border-radius:6px;border:1.5px solid var(--line);
+  background:#100e0c;color:var(--chalk);font-size:17px;outline:none}
+input[type=text]:focus{border-color:var(--pink)}
+.code{font-family:Fraunces,Georgia,serif;font-size:42px;font-weight:900;letter-spacing:.14em;text-align:center}
+.players{display:flex;gap:12px;margin:16px 0}
+.player{flex:1;border:1.5px dashed var(--line);border-radius:10px;padding:14px;text-align:center}
+.player .who{font-family:Fraunces,serif;font-size:34px;font-weight:900}
+.player .st{font-size:13px;color:var(--dim);margin-top:2px}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:#6b6252;margin-right:6px}
+.dot.on{background:var(--green);box-shadow:0 0 8px var(--green)}
+.modes{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:14px 0}
+.mode{border:1.5px solid var(--line);border-radius:10px;padding:14px;background:var(--board2)}
+.mode b{font-family:Fraunces,serif;font-size:19px;display:block}
+.mode span{color:var(--dim);font-size:13px;line-height:1.45;display:block;margin-top:4px}
+.mode.live{border-color:var(--pinkdeep);transform:rotate(-.6deg)}
+.mode.soon{opacity:.55}
+.soon-tag{font-family:Caveat,cursive;color:var(--yellow);font-size:19px}
+.scorebar{display:flex;align-items:stretch;gap:10px;margin:14px 0}
+.score{flex:1;text-align:center;border-bottom:2px solid var(--line);padding:6px 0}
+.score b{font-family:Fraunces,serif;font-size:30px;display:block;line-height:1}
+.score span{font-size:11px;letter-spacing:.25em;color:var(--dim)}
+.score.turn{border-color:var(--pink)}
+.timerwrap{height:8px;background:rgba(255,255,255,.08);border-radius:99px;overflow:hidden;margin:10px 0}
+#timerBar{height:100%;background:var(--yellow);width:100%;transition:width .25s linear}
+.paperwrap{position:relative;transform:rotate(-.4deg)}
+canvas{width:100%;aspect-ratio:1/1;display:block;background:var(--paper);border-radius:4px;
+  touch-action:none;box-shadow:0 14px 34px rgba(0,0,0,.45)}
+.tape{position:absolute;width:92px;height:26px;background:rgba(242,207,107,.55);top:-12px;left:50%;
+  transform:translateX(-50%) rotate(-2deg);border-left:1px dashed rgba(0,0,0,.2);border-right:1px dashed rgba(0,0,0,.2);z-index:2}
+.tools{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:14px 0}
+.swatch{width:34px;height:34px;border-radius:50%;border:2px solid rgba(255,255,255,.35);cursor:pointer;padding:0}
+.swatch.sel{border-color:#fff;transform:scale(1.15)}
+.tool{padding:9px 12px;border-radius:6px;background:var(--board2);color:var(--chalk);
+  border:1.5px solid var(--line);font-weight:700;cursor:pointer;font-size:13px}
+.tool.sel{border-color:var(--yellow);color:var(--yellow)}
+.spacer{flex:1}
+.pattern{font-family:Fraunces,serif;font-size:30px;letter-spacing:.22em;text-align:center;margin:12px 0 2px;word-break:break-word}
+.feed{margin:14px 0;display:flex;flex-direction:column;gap:7px;max-height:190px;overflow:auto}
+.msg{font-size:15px;line-height:1.4}
+.msg b{color:var(--pink)} .msg .ok{color:var(--green);font-weight:800}
+.msg .close{color:var(--yellow);font-weight:700}
+.reacts{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+.react{padding:8px 12px;border-radius:99px;border:1.5px dashed var(--line);background:transparent;
+  color:var(--chalk);cursor:pointer;font-weight:700;font-size:14px}
+.banner{border:1.5px solid var(--yellow);color:var(--yellow);border-radius:8px;
+  padding:12px 14px;margin:14px 0;font-weight:700;text-align:center}
+.hidden{display:none!important}
+.words{display:flex;flex-direction:column;gap:10px;margin:14px 0}
+.wordbtn{padding:16px;border-radius:6px;background:var(--paper);color:var(--ink);border:1.5px solid #000;
+  font-family:Fraunces,serif;font-size:22px;font-weight:900;cursor:pointer;box-shadow:3px 3px 0 rgba(0,0,0,.6)}
+.wordbtn:nth-child(2){transform:rotate(.5deg)} .wordbtn:nth-child(3){transform:rotate(-.5deg)}
+.bigword{font-family:Fraunces,serif;font-size:40px;font-weight:900;text-align:center;margin:10px 0}
+.center{text-align:center}
+.linkbox{word-break:break-all;background:#100e0c;border:1px dashed var(--line);border-radius:8px;
+  padding:10px;font-size:12px;color:var(--dim)}
+footer{text-align:center;color:#6f6450;font-size:12px;margin-top:30px;letter-spacing:.2em}
+.floatnote{position:fixed;left:50%;bottom:96px;transform:translateX(-50%) rotate(-3deg);z-index:9;
+  font-family:Caveat,cursive;font-size:34px;color:var(--yellow);pointer-events:none;
+  text-shadow:0 2px 10px rgba(0,0,0,.7);opacity:0;transition:opacity .25s}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="eyebrow">Arena tebak-tebakan · <b>R ♥ N</b></div>
+
+  <!-- HOME -->
+  <section id="screen-home">
+    <h1>Gambar.<br><span class="p">Tebak.</span><br><span class="y">Jangan ngambek.</span></h1>
+    <p class="hand" style="transform:rotate(-1.5deg)">punya kita sendiri, bukan numpang room orang</p>
+    <p class="note">Satu arena buat berdua. Dia gambar, coretannya <b>langsung muncul</b> di layarmu.
+    Nanti ada tebak lokasi, tebak bahasa, dan teman-temannya. Sinyal putus? Timer berhenti,
+    gambarnya nggak hilang, tinggal nyambung lagi.</p>
+    <button class="btn pink" id="createBtn">Buat arena, aku R</button>
+    <div class="panel">
+      <h2>Dikasih kode?</h2>
+      <p class="note">Masukkan kodenya, kamu masuk sebagai N.</p>
+      <input type="text" id="joinCode" placeholder="kode arena" autocomplete="off" style="text-transform:uppercase">
+      <button class="btn yellow" id="joinBtn">Masuk arena</button>
+    </div>
+    <p class="note center" id="homeNote"></p>
+  </section>
+
+  <!-- LOBBY -->
+  <section id="screen-lobby" class="hidden">
+    <div style="display:flex;justify-content:space-between;align-items:center">
+      <h2>Lobby</h2><span class="stamp">live</span>
+    </div>
+    <p class="note">Kode arenanya</p>
+    <div class="code" id="roomCode">····</div>
+    <div class="players">
+      <div class="player"><div class="who">R</div><div class="st" id="stR"><span class="dot"></span>belum masuk</div></div>
+      <div class="player"><div class="who">N</div><div class="st" id="stN"><span class="dot"></span>belum masuk</div></div>
+    </div>
+    <div class="linkbox" id="inviteLink"></div>
+    <a class="btn pink" id="waBtn" href="#" target="_blank" rel="noopener">Kirim link ke dia lewat WA</a>
+    <button class="btn ghost small" id="copyBtn">Salin link</button>
+
+    <div class="modes">
+      <div class="mode live"><b>Gambar Live</b><span>Dia gambar, kamu nebak. Coretannya jalan langsung.</span></div>
+      <div class="mode soon"><b>Tebak Lokasi</b><span>Foto tempat di Indonesia, pasang pin di peta.</span><span class="soon-tag">lagi disiapin…</span></div>
+      <div class="mode soon"><b>Tebak Bahasa</b><span>Kalimat aneh, ini bahasa apa coba?</span><span class="soon-tag">lagi disiapin…</span></div>
+      <div class="mode soon"><b>Tebak Emoji</b><span>Rangkaian emoji jadi frasa apa?</span><span class="soon-tag">lagi disiapin…</span></div>
+    </div>
+
+    <button class="btn yellow" id="readyBtn">Aku siap</button>
+    <p class="note center" id="lobbyNote">Nunggu berdua siap, terus langsung mulai. 6 ronde, gantian gambar.</p>
+  </section>
+
+  <!-- GAME -->
+  <section id="screen-game" class="hidden">
+    <div class="scorebar">
+      <div class="score" id="scoreR"><span>R</span><b>0</b></div>
+      <div class="score"><span id="roundLabel">RONDE</span><b id="roundNum">–</b></div>
+      <div class="score" id="scoreN"><span>N</span><b>0</b></div>
+    </div>
+    <div class="banner hidden" id="pauseBanner">Dia lagi putus. Timer berhenti dulu, santai.</div>
+
+    <div id="chooseBox" class="panel hidden">
+      <h2 id="chooseTitle">Pilih kata</h2>
+      <p class="note" id="chooseNote"></p>
+      <div class="words" id="wordChoices"></div>
+      <button class="btn ghost small" id="shuffleBtn">Acak kata lain</button>
+      <input type="text" id="customWord" maxlength="32" placeholder="atau kata bikinanmu sendiri" autocomplete="off">
+      <button class="btn small" id="customBtn">Pakai kata ini</button>
+    </div>
+
+    <div id="playBox" class="hidden">
+      <p class="center note" id="turnNote"></p>
+      <div class="bigword hidden" id="secretWord"></div>
+      <div class="pattern" id="pattern"></div>
+      <div class="timerwrap"><div id="timerBar"></div></div>
+      <div class="paperwrap"><div class="tape"></div><canvas id="cv"></canvas></div>
+
+      <div id="drawTools" class="hidden">
+        <div class="tools" id="palette"></div>
+        <div class="tools">
+          <button class="tool" data-size="7">Tipis</button>
+          <button class="tool sel" data-size="13">Sedang</button>
+          <button class="tool" data-size="24">Tebal</button>
+          <span class="spacer"></span>
+          <button class="tool" id="undoBtn">Urungkan</button>
+          <button class="tool" id="clearBtn">Hapus</button>
+        </div>
+      </div>
+
+      <div id="guessBox" class="hidden">
+        <div class="row" style="margin-top:14px">
+          <input type="text" id="guessInput" placeholder="Itu gambar apa?" autocomplete="off" enterkeyhint="send">
+          <button class="btn pink" id="guessBtn" style="flex:0 0 104px;margin:0">Tebak</button>
+        </div>
+        <button class="btn ghost small" id="hintBtn">Minta petunjuk</button>
+      </div>
+
+      <div class="reacts" id="reacts"></div>
+      <div class="feed" id="feed"></div>
+    </div>
+
+    <div id="resultBox" class="panel center hidden">
+      <p class="hand" id="resultHand"></p>
+      <div class="bigword" id="resultWord"></div>
+      <p class="note" id="resultText"></p>
+      <button class="btn pink" id="nextBtn">Ronde berikutnya</button>
+      <button class="btn yellow hidden" id="rematchBtn">Rematch</button>
+      <button class="btn ghost small" id="lobbyBtn">Balik ke lobby</button>
+    </div>
+  </section>
+
+  <footer>R ♥ N · ARENA SENDIRI</footer>
+</div>
+<div class="floatnote" id="floatNote"></div>
+
+<script src="config.js"></script>
+<script src="lib/supabase.js"></script>
+<script>
+"use strict";
+const WORDS=["apoteker","obat pusing","resep dokter","gitar akustik","senar putus","kucing bolu","pita merah","tas rotan","anak anjing","mie instan","es teh","bakso","sate padang","durian","rambutan","hujan deras","payung bocor","motor mogok","ban kempes","helm","lampu merah","jembatan","sawah","gunung","danau toba","kopi susu","nasi padang","rendang","sambal","kerupuk","telur dadar","wajan","kompor","kulkas","kipas angin","bantal","selimut","alarm pagi","kampus","buku tebal","pulpen habis","charger hp","kuota habis","sinyal hilang","video call","voice note","stiker wa","pelukan","pegangan tangan","kereta api","stasiun","tiket bus","koper","foto blur","cermin","sisir","lipstik","parfum","sepatu baru","kaos kaki bolong","jas hujan","petir","pelangi","bintang jatuh","bulan purnama","matahari terbit","pantai","pasir","kerang","kepiting","ubur ubur","lumba lumba","paus","hiu","penyu","burung hantu","kupu kupu","lebah","semut","nyamuk","cicak","kodok","ular","gajah","jerapah","panda","koala","penguin","pohon natal","kado natal","sinterklas","rusa kutub","laut","kapal karam","warung kopi","gorengan","martabak","seblak","ayam geprek","nasi goreng","soto ayam","bubur ayam","ketupat","es kelapa","jus alpukat","boba","roti bakar","pisang goreng","jagung bakar","ikan bakar","udang","cumi","mata ngantuk","perut bunyi","senyum malu","pipi merah","tangan dingin","jaket tebal","sepatu basah","jalan becek","lampu mati","pintu terkunci","kunci hilang","dompet kosong","celengan ayam","hari libur","piknik","tenda","api unggun","hutan","air terjun","sungai","perahu","layang layang","balon udara","pesawat kertas","roket","awan","bulan sabit","salju","es batu","lilin","korek api"];
+const COLORS=["#26221c","#d64550","#e07b24","#e3b505","#2f9e44","#1971c2","#7048e8","#d96f8c","#8a5a2b"];
+const PAPER="#f7efdd", ROUND_MS=90000, TOTAL=6;
+const $=id=>document.getElementById(id);
+const other=p=>p==="R"?"N":"R";
+const now=()=>Date.now();
+
+let me=null, room=null, sb=null, channel=null, bc=null;
+let partnerOnline=false, partnerSeenAt=0;
+let S=null; // state bersama
+let secret=""; // hanya di HP penggambar
+let strokes=[], curColor=0, curSize=13, drawing=null, pendingPts=[], flushTimer=null;
+let timerInt=null, paused=false, pauseRemaining=0, autoHintStage=0;
+
+function freshState(){
+  return {phase:"lobby",round:0,total:TOTAL,scores:{R:0,N:0},drawer:"R",
+    ready:{R:false,N:false},pattern:"",hints:0,deadline:0,used:[],feed:[],
+    lastWord:"",lastText:"",startedAt:0};
+}
+function show(name){
+  ["home","lobby","game"].forEach(s=>$("screen-"+s).classList.toggle("hidden",s!==name));
+  window.scrollTo({top:0});
+}
+function feed(html){
+  S.feed.push(html); if(S.feed.length>40)S.feed=S.feed.slice(-40);
+  paintFeed();
+}
+function paintFeed(){
+  $("feed").innerHTML=S.feed.map(m=>'<div class="msg">'+m+"</div>").join("");
+  $("feed").scrollTop=$("feed").scrollHeight;
+}
+function paintScores(){
+  $("scoreR").querySelector("b").textContent=S.scores.R;
+  $("scoreN").querySelector("b").textContent=S.scores.N;
+  $("roundNum").textContent=S.round? Math.min(S.round,S.total)+"/"+S.total : "–";
+  $("scoreR").classList.toggle("turn",S.phase==="playing"&&S.drawer==="R");
+  $("scoreN").classList.toggle("turn",S.phase==="playing"&&S.drawer==="N");
+}
+function paintPresence(){
+  const set=(id,on,label)=>{$(id).innerHTML='<span class="dot'+(on?" on":"")+'"></span>'+label;};
+  set("stR", me==="R"||partnerOnline, (me==="R"?"kamu · ":"")+(me==="R"||partnerOnline?"online":"belum masuk"));
+  set("stN", me==="N"||partnerOnline, (me==="N"?"kamu · ":"")+(me==="N"||partnerOnline?"online":"belum masuk"));
+  if(S&&S.phase==="lobby"){
+    $("lobbyNote").textContent = !partnerOnline ? "Dia belum masuk. Kirim linknya, biar dia klik aja." :
+      (S.ready.R&&S.ready.N) ? "Berdua siap. Mulai…" :
+      (S.ready[me] ? "Kamu sudah siap. Nunggu dia tekan siap." : "Dia sudah di sini. Tekan siap kalau berani.");
+  }
+}
+
+/* ---------- transport ---------- */
+function send(type,payload){
+  const msg={type,from:me,...(payload||{})};
+  if(channel) channel.send({type:"broadcast",event:"game",payload:msg});
+  else if(bc) bc.postMessage(msg);
+}
+let saveTimer=null;
+function saveSnapshot(){
+  if(!room||!S) return;
+  clearTimeout(saveTimer);
+  saveTimer=setTimeout(async()=>{
+    const row={code:room,state:S,strokes,updated_at:new Date().toISOString()};
+    try{
+      if(sb) await sb.from("arena_rooms").upsert(row);
+      else localStorage.setItem("arena-room-"+room,JSON.stringify(row));
+    }catch(e){}
+  },350);
+}
+async function loadSnapshot(){
+  try{
+    if(sb){
+      const {data}=await sb.from("arena_rooms").select("state,strokes").eq("code",room).maybeSingle();
+      return data;
+    }
+    return JSON.parse(localStorage.getItem("arena-room-"+room)||"null");
+  }catch(e){return null;}
+}
+async function connect(){
+  const cfg=window.ARENA_CONFIG;
+  if(cfg&&cfg.url&&cfg.anon&&window.supabase){
+    sb=window.supabase.createClient(cfg.url,cfg.anon);
+    channel=sb.channel("arena:"+room,{config:{broadcast:{self:false},presence:{key:me}}});
+    channel.on("broadcast",{event:"game"},({payload})=>onEvent(payload));
+    channel.on("presence",{event:"sync"},()=>{
+      const st=channel.presenceState();
+      const was=partnerOnline;
+      partnerOnline=Object.keys(st).some(k=>k!==me);
+      if(partnerOnline)partnerSeenAt=now();
+      paintPresence(); onPresenceChange(was);
+    });
+    await channel.subscribe(async status=>{
+      if(status==="SUBSCRIBED"){
+        await channel.track({me,at:now()});
+        send("hello",{});
+        send("snapshot_request",{});
+      }
+    });
+  }else{
+    // mode lokal dua tab, buat uji coba sebelum server tersambung
+    bc=new BroadcastChannel("arena:"+room);
+    bc.onmessage=e=>onEvent(e.data);
+    partnerOnline=false;
+    setInterval(()=>send("ping",{}),2000); send("ping",{});
+    send("hello",{}); send("snapshot_request",{});
+  }
+  setInterval(()=>{
+    if(bc&&partnerOnline&&now()-partnerSeenAt>6000){
+      partnerOnline=false; paintPresence(); onPresenceChange(true);
+    }
+  },2000);
+}
+function onPresenceChange(was){
+  if(!S) return;
+  if(was&&!partnerOnline&&S.phase==="playing"&&!paused){
+    // dua-duanya mencatat sisa waktu, siapa pun yang putus
+    pauseRemaining=Math.max(0,S.deadline-now()); paused=true;
+    if(me===S.drawer)send("pause",{remaining:pauseRemaining});
+    $("pauseBanner").classList.remove("hidden");
+  }
+  if(!was&&partnerOnline){
+    send("hello",{});
+    if(paused&&S.phase==="playing"){
+      if(me===S.drawer){
+        paused=false;
+        S.deadline=now()+pauseRemaining+3000;
+        send("resume",{deadline:S.deadline});
+        $("pauseBanner").classList.add("hidden");
+        saveSnapshot();
+      }else{
+        // penggambar yang tadi putus: kasih tahu sisa waktunya
+        send("resume_request",{remaining:pauseRemaining});
+      }
+    }
+  }
+}
+
+/* ---------- alur ---------- */
+function enterRoom(code,who){
+  room=code.toUpperCase().trim(); me=who;
+  try{localStorage.setItem("arena-me-"+room,me);}catch(e){}
+  S=freshState(); strokes=[];
+  $("roomCode").textContent=room;
+  const link=location.origin+location.pathname+"?room="+room+"&as="+other(me);
+  $("inviteLink").textContent=link;
+  $("waBtn").href="https://wa.me/?text="+encodeURIComponent(
+    "masuk arena kita yuk, klik ini aja langsung main:\n"+link);
+  history.replaceState(null,"","?room="+room+"&as="+me);
+  show("lobby"); paintPresence(); paintScores();
+  connect().then(async()=>{
+    const snap=await loadSnapshot();
+    if(snap&&snap.state&&snap.state.phase){
+      // jangan timpa kalau ronde lokal sudah jalan dari event
+      if(S.phase==="lobby"&&snap.state.phase!=="lobby"){
+        S=snap.state; strokes=snap.strokes||[];
+        applyState();
+      }else if(snap.state.ready){
+        S.ready=snap.state.ready; S.scores=snap.state.scores||S.scores;
+        paintPresence(); paintScores();
+      }
+    }
+    if(me==="R") saveSnapshot();
+  });
+}
+function applyState(){
+  paintScores(); paintFeed(); paintPresence();
+  if(S.phase==="lobby"){ show("lobby"); return; }
+  show("game");
+  $("chooseBox").classList.toggle("hidden",S.phase!=="choosing");
+  $("playBox").classList.toggle("hidden",!(S.phase==="playing"||S.phase==="result"));
+  $("resultBox").classList.toggle("hidden",S.phase!=="result");
+  if(S.phase==="choosing"){
+    if(me===S.drawer){ $("chooseTitle").textContent="Ronde "+S.round+" — giliranmu gambar";
+      $("chooseNote").textContent="Pilih kata. Dia nggak lihat pilihanmu.";
+      $("wordChoices").classList.remove("hidden"); pickWords(); }
+    else{ $("chooseTitle").textContent="Ronde "+S.round;
+      $("chooseNote").textContent=S.drawer+" lagi milih kata… siap-siap nebak.";
+      $("wordChoices").innerHTML=""; }
+    $("customWord").classList.toggle("hidden",me!==S.drawer);
+    $("customBtn").classList.toggle("hidden",me!==S.drawer);
+    $("shuffleBtn").classList.toggle("hidden",me!==S.drawer);
+  }
+  if(S.phase==="playing"||S.phase==="result"){
+    const iDraw=me===S.drawer;
+    if(iDraw&&!secret){
+      try{
+        const saved=JSON.parse(localStorage.getItem("arena-secret-"+room)||"null");
+        if(saved&&saved.round===S.round)secret=saved.word;
+      }catch(e){}
+    }
+    $("turnNote").textContent=iDraw? "Kamu yang gambar. Jangan tulis katanya yaa." :
+      S.drawer+" lagi gambar. Tebak sebelum waktunya habis.";
+    $("secretWord").classList.toggle("hidden",!iDraw||!secret);
+    if(iDraw)$("secretWord").textContent=secret;
+    $("pattern").textContent=S.pattern;
+    $("drawTools").classList.toggle("hidden",!iDraw||S.phase!=="playing");
+    $("guessBox").classList.toggle("hidden",iDraw||S.phase!=="playing");
+    requestAnimationFrame(renderCanvas);
+    startTimer();
+  }
+  if(S.phase==="result"){
+    $("resultHand").textContent=S.lastHand||"";
+    $("resultWord").textContent=S.lastWord;
+    $("resultText").innerHTML=S.lastText;
+    const done=S.round>=S.total;
+    $("nextBtn").classList.toggle("hidden",done);
+    $("rematchBtn").classList.toggle("hidden",!done);
+    if(done){
+      const s=S.scores;
+      $("resultHand").textContent=s.R===s.N?"seri, sama-sama jago":(s.R>s.N?"R menang ♥":"N menang ♥");
+    }
+  }
+}
+function startMatch(){
+  S={...freshState(),phase:"choosing",round:1,drawer:"R",ready:{R:true,N:true}};
+  strokes=[]; secret="";
+  send("state",{state:S,strokes:[]});
+  saveSnapshot(); applyState();
+}
+function pickWords(){
+  const used=new Set(S.used),pool=[];
+  while(pool.length<3){
+    const i=Math.floor(Math.random()*WORDS.length);
+    if(!used.has(i)&&!pool.includes(i))pool.push(i);
+  }
+  const box=$("wordChoices"); box.innerHTML="";
+  pool.forEach(i=>{
+    const b=document.createElement("button");
+    b.className="wordbtn"; b.textContent=WORDS[i];
+    b.onclick=()=>chooseWord(WORDS[i],i);
+    box.appendChild(b);
+  });
+}
+function patternFor(word,level){
+  return word.split(" ").map(p=>{
+    if(level===0)return "_".repeat(p.length);
+    if(level===1)return p[0]+"_".repeat(Math.max(0,p.length-1));
+    if(level===2)return p.length<=2?p:p[0]+"_".repeat(p.length-2)+p[p.length-1];
+    return p.split("").map((c,i)=>i%2?"_":c).join("");
+  }).join("  ");
+}
+function chooseWord(word,idx){
+  secret=word.trim().toLowerCase();
+  try{localStorage.setItem("arena-secret-"+room,JSON.stringify({round:S.round,word:secret}));}catch(e){}
+  if(typeof idx==="number"&&!S.used.includes(idx))S.used.push(idx);
+  strokes=[]; autoHintStage=0; paused=false;
+  S.phase="playing"; S.hints=0; S.pattern=patternFor(secret,0);
+  S.startedAt=now(); S.deadline=now()+ROUND_MS; S.feed=[];
+  feed("<b>"+S.drawer+"</b> mulai gambar. Tebak!");
+  send("round_start",{state:S});
+  saveSnapshot(); applyState();
+}
+function endRound(correct,revealed){
+  const guesser=other(S.drawer);
+  let gPts=0,dPts=0;
+  if(correct){
+    const remain=Math.max(0,S.deadline-now());
+    gPts=Math.max(20,40+Math.round(remain/ROUND_MS*60)-S.hints*10);
+    dPts=50;
+  }else dPts=20;
+  S.scores[guesser]+=gPts; S.scores[S.drawer]+=dPts;
+  S.phase="result"; S.lastWord=secret;
+  S.lastHand=correct?"ketebak!":"waktunya habis";
+  S.lastText=(correct?guesser+" berhasil nebak gambar "+S.drawer+".":"Gambar "+S.drawer+" memang misterius.")+
+    "<br>"+guesser+" +"+gPts+" · "+S.drawer+" +"+dPts+
+    "<br><b>R "+S.scores.R+" — "+S.scores.N+" N</b>";
+  send("round_end",{state:S});
+  saveSnapshot(); applyState();
+}
+function norm(s){
+  return s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"")
+    .replace(/[^a-z0-9 ]/g," ").replace(/\s+/g," ").trim();
+}
+function lev(a,b){
+  const m=a.length,n=b.length,d=Array.from({length:m+1},(_,i)=>[i,...Array(n).fill(0)]);
+  for(let j=0;j<=n;j++)d[0][j]=j;
+  for(let i=1;i<=m;i++)for(let j=1;j<=n;j++)
+    d[i][j]=Math.min(d[i-1][j]+1,d[i][j-1]+1,d[i-1][j-1]+(a[i-1]===b[j-1]?0:1));
+  return d[m][n];
+}
+function startTimer(){
+  clearInterval(timerInt);
+  const tick=()=>{
+    if(!S||S.phase!=="playing"){$("timerBar").style.width="0%";return;}
+    const remain=paused?pauseRemaining:Math.max(0,S.deadline-now());
+    $("timerBar").style.width=(remain/ROUND_MS*100)+"%";
+    $("timerBar").style.background=remain<15000?"var(--pinkdeep)":"var(--yellow)";
+    if(me===S.drawer&&!paused){
+      const stage=remain<20000?2:remain<45000?1:0;
+      if(stage>autoHintStage){
+        autoHintStage=stage; S.hints=Math.max(S.hints,stage);
+        S.pattern=patternFor(secret,S.hints);
+        $("pattern").textContent=S.pattern;
+        send("hint",{pattern:S.pattern,hints:S.hints});
+      }
+      if(remain<=0)endRound(false,true);
+    }
+  };
+  tick(); timerInt=setInterval(tick,250);
+}
+
+/* ---------- event dari pasangan ---------- */
+function onEvent(m){
+  if(!m||m.from===me)return;
+  partnerOnline=true; partnerSeenAt=now();
+  switch(m.type){
+    case "ping": paintPresence(); break;
+    case "hello":
+      paintPresence();
+      if(S&&(S.phase!=="lobby"||S.ready[me]))send("state",{state:S,strokes});
+      break;
+    case "snapshot_request":
+      if(S)send("state",{state:S,strokes});
+      break;
+    case "state":
+      // terima state pasangan kalau ronde mereka lebih maju / kita masih lobby
+      if(m.state&&(S.phase==="lobby"||m.state.round>S.round||
+         (m.state.round===S.round&&m.state.phase!==S.phase))){
+        S=m.state; strokes=m.strokes||strokes; applyState();
+      }
+      break;
+    case "ready":
+      S.ready[m.from]=true; paintPresence(); saveSnapshot();
+      if(me==="R"&&S.ready.R&&S.ready.N&&S.phase==="lobby")startMatch();
+      break;
+    case "round_start":
+      S=m.state; strokes=[]; secret=""; paused=false;
+      $("pauseBanner").classList.add("hidden");
+      applyState(); break;
+    case "stroke_start":
+      strokes.push([m.color,m.width,m.pts]); renderCanvas(); break;
+    case "stroke_points": {
+      const st=strokes[strokes.length-1];
+      if(st){st[2].push(...m.pts); renderCanvas();}
+      break; }
+    case "undo": strokes.pop(); renderCanvas(); break;
+    case "clear": strokes=[]; renderCanvas(); break;
+    case "guess": {
+      feed("<b>"+m.from+"</b> nebak: "+escapeHtml(m.text));
+      if(me===S.drawer&&S.phase==="playing"){
+        const g=norm(m.text),w=norm(secret);
+        if(g===w||g.replace(/ /g,"")===w.replace(/ /g,"")){
+          feed('<span class="ok">Bener! Itu dia.</span>');
+          setTimeout(()=>endRound(true),500);
+        }else{
+          const close=lev(g,w)<=2||w.includes(g)||g.includes(w);
+          send("verdict",{close,text:m.text});
+          if(close)feed('<span class="close">Dekat banget…</span>');
+        }
+      }
+      break; }
+    case "verdict":
+      if(m.close)feed('<span class="close">Dekat banget, dikit lagi…</span>');
+      else feed("Belum. Coba lagi.");
+      break;
+    case "hint_request":
+      if(me===S.drawer&&S.phase==="playing"&&S.hints<3){
+        S.hints++; S.pattern=patternFor(secret,S.hints);
+        $("pattern").textContent=S.pattern;
+        send("hint",{pattern:S.pattern,hints:S.hints});
+        feed(S.drawer+" kasih petunjuk.");
+        saveSnapshot();
+      }
+      break;
+    case "hint":
+      S.pattern=m.pattern; S.hints=m.hints;
+      $("pattern").textContent=S.pattern;
+      feed("Petunjuk dibuka.");
+      break;
+    case "pause":
+      paused=true; pauseRemaining=m.remaining;
+      $("pauseBanner").classList.remove("hidden");
+      break;
+    case "resume":
+      paused=false; S.deadline=m.deadline;
+      $("pauseBanner").classList.add("hidden");
+      feed("Nyambung lagi. Lanjut!");
+      break;
+    case "resume_request":
+      if(me===S.drawer&&S.phase==="playing"){
+        paused=false;
+        S.deadline=now()+Math.max(5000,m.remaining||30000)+3000;
+        send("resume",{deadline:S.deadline});
+        $("pauseBanner").classList.add("hidden");
+        feed("Nyambung lagi. Lanjut!");
+        saveSnapshot();
+      }
+      break;
+    case "round_end":
+      S=m.state; paused=false; applyState(); break;
+    case "next":
+      S=m.state; strokes=[]; secret=""; applyState(); break;
+    case "react":
+      floatNote(m.text);
+      feed("<b>"+m.from+"</b> "+escapeHtml(m.text));
+      break;
+  }
+}
+function escapeHtml(s){
+  return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+}
+function floatNote(text){
+  const el=$("floatNote"); el.textContent=text; el.style.opacity="1";
+  clearTimeout(el._t); el._t=setTimeout(()=>el.style.opacity="0",1600);
+}
+
+/* ---------- kanvas ---------- */
+const cv=$("cv");
+function setupCanvas(){
+  const rect=cv.getBoundingClientRect();
+  const dpr=Math.min(window.devicePixelRatio||1,2);
+  cv.width=Math.round(rect.width*dpr); cv.height=Math.round(rect.width*dpr);
+  const ctx=cv.getContext("2d");
+  ctx.setTransform(dpr,0,0,dpr,0,0); ctx.lineCap="round"; ctx.lineJoin="round";
+  return{ctx,size:rect.width};
+}
+function renderCanvas(){
+  if($("playBox").classList.contains("hidden"))return;
+  const{ctx,size}=setupCanvas();
+  ctx.fillStyle=PAPER; ctx.fillRect(0,0,size,size);
+  // garis margin buku tulis
+  ctx.strokeStyle="rgba(217,111,140,.35)"; ctx.lineWidth=1;
+  ctx.beginPath(); ctx.moveTo(size*.07,0); ctx.lineTo(size*.07,size); ctx.stroke();
+  for(const st of strokes){
+    const pts=st[2]; if(pts.length<2)continue;
+    ctx.strokeStyle=st[0]===99?PAPER:COLORS[st[0]];
+    ctx.lineWidth=Math.max(1.5,st[1]/1000*size);
+    ctx.beginPath();
+    ctx.moveTo(pts[0]/1000*size,pts[1]/1000*size);
+    if(pts.length===2)ctx.lineTo(pts[0]/1000*size+.1,pts[1]/1000*size+.1);
+    for(let i=2;i<pts.length;i+=2)ctx.lineTo(pts[i]/1000*size,pts[i+1]/1000*size);
+    ctx.stroke();
+  }
+}
+function pos(e){
+  const r=cv.getBoundingClientRect();
+  return[Math.round(Math.min(1,Math.max(0,(e.clientX-r.left)/r.width))*1000),
+         Math.round(Math.min(1,Math.max(0,(e.clientY-r.top)/r.height))*1000)];
+}
+function canDraw(){return S&&S.phase==="playing"&&me===S.drawer&&!paused;}
+cv.addEventListener("pointerdown",e=>{
+  if(!canDraw())return;
+  e.preventDefault(); cv.setPointerCapture(e.pointerId);
+  const[x,y]=pos(e);
+  drawing=[curColor,curSize,[x,y]]; strokes.push(drawing);
+  send("stroke_start",{color:curColor,width:curSize,pts:[x,y]});
+  pendingPts=[];
+  renderCanvas();
+});
+cv.addEventListener("pointermove",e=>{
+  if(!drawing||!canDraw())return;
+  e.preventDefault();
+  const[x,y]=pos(e),pts=drawing[2];
+  const dx=x-pts[pts.length-2],dy=y-pts[pts.length-1];
+  if(dx*dx+dy*dy<16)return;
+  pts.push(x,y); pendingPts.push(x,y);
+  renderCanvas();
+  if(!flushTimer){
+    flushTimer=setTimeout(()=>{
+      flushTimer=null;
+      if(pendingPts.length){send("stroke_points",{pts:pendingPts});pendingPts=[];}
+    },40);
+  }
+});
+["pointerup","pointercancel"].forEach(ev=>cv.addEventListener(ev,()=>{
+  if(drawing){
+    if(pendingPts.length){send("stroke_points",{pts:pendingPts});pendingPts=[];}
+    drawing=null; saveSnapshot();
+  }
+}));
+window.addEventListener("resize",renderCanvas);
+
+/* ---------- tombol ---------- */
+function makeCode(){
+  const chars="ABCDEFGHJKMNPQRSTUVWXYZ23456789"; let c="";
+  for(let i=0;i<8;i++)c+=chars[Math.floor(Math.random()*chars.length)];
+  return c;
+}
+$("createBtn").onclick=()=>enterRoom(makeCode(),"R");
+$("joinBtn").onclick=()=>{
+  const code=$("joinCode").value.trim().toUpperCase();
+  if(code.length<4){$("homeNote").textContent="Kodenya kurang panjang itu.";return;}
+  enterRoom(code,"N");
+};
+$("copyBtn").onclick=async()=>{
+  try{await navigator.clipboard.writeText($("inviteLink").textContent);
+    $("lobbyNote").textContent="Link tersalin. Tempel ke WA dia yaa.";}
+  catch(e){$("lobbyNote").textContent="Salin manual dari kotak link di atas yaa.";}
+};
+$("readyBtn").onclick=()=>{
+  S.ready[me]=true; $("readyBtn").disabled=true; $("readyBtn").textContent="Siap. Nunggu dia…";
+  send("ready",{}); paintPresence(); saveSnapshot();
+  if(me==="R"&&S.ready.R&&S.ready.N&&S.phase==="lobby")startMatch();
+};
+$("shuffleBtn").onclick=pickWords;
+$("customBtn").onclick=()=>{
+  const w=$("customWord").value.trim();
+  if(w.length<2){$("customWord").focus();return;}
+  chooseWord(w,null);
+};
+document.querySelectorAll("[data-size]").forEach(b=>{
+  b.onclick=()=>{
+    document.querySelectorAll("[data-size]").forEach(x=>x.classList.remove("sel"));
+    b.classList.add("sel"); curSize=+b.dataset.size;
+  };
+});
+(function palette(){
+  const box=$("palette");
+  COLORS.forEach((c,i)=>{
+    const b=document.createElement("button");
+    b.className="swatch"+(i===0?" sel":""); b.style.background=c;
+    b.onclick=()=>{curColor=i;
+      box.querySelectorAll(".swatch,.tool").forEach(x=>x.classList.remove("sel"));
+      b.classList.add("sel");};
+    box.appendChild(b);
+  });
+  const er=document.createElement("button");
+  er.className="tool"; er.textContent="Penghapus";
+  er.onclick=()=>{curColor=99;
+    box.querySelectorAll(".swatch,.tool").forEach(x=>x.classList.remove("sel"));
+    er.classList.add("sel");};
+  box.appendChild(er);
+})();
+$("undoBtn").onclick=()=>{if(canDraw()){strokes.pop();send("undo",{});renderCanvas();saveSnapshot();}};
+$("clearBtn").onclick=()=>{if(canDraw()){strokes=[];send("clear",{});renderCanvas();saveSnapshot();}};
+function submitGuess(){
+  const raw=$("guessInput").value.trim(); if(!raw)return;
+  feed("<b>"+me+"</b> nebak: "+escapeHtml(raw));
+  send("guess",{text:raw});
+  $("guessInput").value=""; $("guessInput").focus();
+}
+$("guessBtn").onclick=submitGuess;
+$("guessInput").addEventListener("keydown",e=>{if(e.key==="Enter")submitGuess();});
+$("hintBtn").onclick=()=>send("hint_request",{});
+$("nextBtn").onclick=()=>{
+  S.round++; S.drawer=other(S.drawer); S.phase="choosing"; S.feed=[];
+  strokes=[]; secret="";
+  send("next",{state:S}); saveSnapshot(); applyState();
+};
+$("rematchBtn").onclick=()=>{
+  if(me!=="R"){floatNote("nanti R yang mulai lagi");return;}
+  startMatch();
+};
+$("lobbyBtn").onclick=()=>{
+  S={...freshState(),scores:S.scores};
+  send("state",{state:S,strokes:[]}); saveSnapshot();
+  $("readyBtn").disabled=false; $("readyBtn").textContent="Aku siap";
+  applyState();
+};
+["wkwk","apa ituuu","dikit lagi","gambar apa sih","♥"].forEach(t=>{
+  const b=document.createElement("button");
+  b.className="react"; b.textContent=t;
+  b.onclick=()=>{floatNote(t);send("react",{text:t});feed("<b>"+me+"</b> "+escapeHtml(t));};
+  $("reacts").appendChild(b);
+});
+
+/* ---------- mulai ---------- */
+(function init(){
+  const q=new URLSearchParams(location.search);
+  const code=q.get("room"), as=q.get("as");
+  if(code&&(as==="R"||as==="N")) enterRoom(code,as);
+  else if(code) enterRoom(code,"N");
+  if("serviceWorker" in navigator&&location.protocol==="https:")
+    navigator.serviceWorker.register("sw.js").catch(()=>{});
+})();
+</script>
+</body>
+</html>
