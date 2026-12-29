@@ -176,7 +176,7 @@ footer{text-align:center;color:#6f6450;font-size:12px;margin-top:34px;letter-spa
 <div class="wrap">
   <div class="topbar">
     <div class="eyebrow">Arena tebak-tebakan · <b>R ♥ N</b></div>
-    <span style="display:flex;gap:10px;align-items:center"><span class="stamp">live</span><button class="exitbtn hidden" id="exitBtn">Keluar</button></span>
+    <span style="display:flex;gap:10px;align-items:center"><span class="stamp">live</span><button class="exitbtn hidden" id="lobbyTopBtn" style="color:var(--yellow);border-color:var(--yellow)">Lobby</button><button class="exitbtn hidden" id="exitBtn">Keluar</button></span>
   </div>
 
   <section id="screen-home">
@@ -973,7 +973,7 @@ function enterRoom(code,who){
     "masuk arena kita yuk, klik ini aja langsung main:\n"+link);
   history.replaceState(null,"","?room="+room+"&as="+me);
   show("lobby");paintModes();paintPresence();paintScores();
-  $("exitBtn").classList.remove("hidden");
+  $("exitBtn").classList.remove("hidden");$("lobbyTopBtn").classList.remove("hidden");
   connect().then(async()=>{
     const snap=await loadSnapshot();
     if(snap&&snap.state&&snap.state.phase){
@@ -1369,7 +1369,7 @@ function revealQuiz(emojiWinner){
     if(q.winner)pts[q.winner]=100;
     else if(q.done){pts.R=30;pts.N=30;}
     title=q.done||"XOXO belum selesai";hand="xoxo";
-    detail=breakdown(pts,who=>who===q.winner?"tiga berderet":q.done?"seri":"—");
+    detail=breakdown(pts,who=>who===q.winner?"tiga berderet":q.winner?"kalah":q.done?"seri":"—");
   }else if(kind==="panco"){
     const w=q.winner||(q.prog.R===q.prog.N?null:q.prog.R>q.prog.N?"R":"N");
     if(w)pts[w]=100;else{pts.R=30;pts.N=30;}
@@ -1435,7 +1435,7 @@ function revealQuiz(emojiWinner){
     pts.R=q.pts.R;pts.N=q.pts.N;
     title=KIND_LABEL[kind]+" selesai";
     hand=pts.R===pts.N?"seri, sama-sama cepat":(pts.R>pts.N?"R lebih jago":"N lebih jago");
-    detail=breakdown(pts,who=>"poin pukulan ronde ini");
+    detail=breakdown(pts,who=>kind==="tembak"?"poin tembakan ronde ini":"poin pukulan ronde ini");
     clearInterval(spawnInt);
   }
   S.scores.R+=pts.R;S.scores.N+=pts.N;
@@ -1881,7 +1881,7 @@ function onEvent(m){
         paintModes();paintPresence();}
       break;
     case "state":
-      if(m.state&&(me==="N"||S.phase==="lobby"||S.phase==="starting"||S.phase==="waiting"||
+      if(m.state&&(m.state.phase==="lobby"||me==="N"||S.phase==="lobby"||S.phase==="starting"||S.phase==="waiting"||
          m.state.round>S.round||(m.state.round===S.round&&m.state.phase!==S.phase))){
         S=m.state;strokes=m.strokes||strokes;myAnswer=null;applyState();
       }
@@ -1908,9 +1908,9 @@ function onEvent(m){
     case "leave":
       partnerOnline=false;paused=false;clearInterval(spawnInt);spawnInt=null;
       $("pauseBanner").classList.add("hidden");
-      S={...freshState(),mode:S.mode,total:S.total,scores:S.scores};
+      S={...freshState(),mode:S.mode,total:S.total,scores:S.scores,used:S.used,feed:S.feed};
       $("readyBtn").disabled=false;$("readyBtn").textContent="Aku siap";
-      applyState();
+      saveSnapshot();applyState();
       $("lobbyNote").textContent=m.from+" keluar dari arena. Kirim link lagi kalau mau main lagi.";
       floatNote(m.from+" keluar");
       break;
@@ -2004,7 +2004,7 @@ function onEvent(m){
 }
 function floatNote(text){
   const el=$("floatNote");el.textContent=text;el.style.opacity="1";
-  clearTimeout(el._t);el._t=setTimeout(()=>el.style.opacity="0",1600);
+  clearTimeout(el._t);el._t=setTimeout(()=>{el.style.opacity="0";el.textContent="";},1600);
 }
 /* ================= kanvas ================= */
 const cv=$("cv");
@@ -2133,6 +2133,14 @@ $("guessInput").addEventListener("keydown",e=>{if(e.key==="Enter")submitGuess();
 $("hintBtn").onclick=()=>send("hint_request",{});
 $("nextBtn").onclick=nextRound;
 $("exitBtn").onclick=()=>$("exitModal").classList.remove("hidden");
+$("lobbyTopBtn").onclick=()=>{
+  clearInterval(spawnInt);spawnInt=null;paused=false;
+  const mode=S.mode,scores=S.scores,used=S.used,feed=S.feed;
+  S={...freshState(),mode,total:MODES.find(m=>m.id===mode).total,scores,used,feed};
+  send("state",{state:S,strokes:[]});saveSnapshot();
+  $("readyBtn").disabled=false;$("readyBtn").textContent="Aku siap";
+  applyState();
+};
 $("exitNo").onclick=()=>$("exitModal").classList.add("hidden");
 $("exitYes").onclick=()=>{
   $("exitModal").classList.add("hidden");
@@ -2142,7 +2150,7 @@ $("exitYes").onclick=()=>{
   if(bc){bc.close();bc=null;}
   partnerOnline=false;paused=false;
   room=null;me=null;S=freshState();strokes=[];
-  $("exitBtn").classList.add("hidden");
+  $("exitBtn").classList.add("hidden");$("lobbyTopBtn").classList.add("hidden");
   $("readyBtn").disabled=false;$("readyBtn").textContent="Aku siap";
   history.replaceState(null,"",location.pathname);
   show("home");
