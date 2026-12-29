@@ -154,6 +154,21 @@ footer{text-align:center;color:#6f6450;font-size:12px;margin-top:34px;letter-spa
 .chain span{background:var(--board2);border:1.5px dashed var(--line);border-radius:999px;
   padding:6px 13px;font-weight:700}
 .chain span b{color:var(--yellow)}
+
+.xoxo{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:16px auto;max-width:340px}
+.xoxo button{aspect-ratio:1/1;font-size:52px;font-family:Fraunces,serif;font-weight:900;
+  background:var(--board2);border:2px dashed var(--line);border-radius:12px;color:var(--yellow);cursor:pointer}
+.xoxo button.n{color:var(--pink)}
+.memori{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:16px 0}
+.memori button{aspect-ratio:3/4;font-size:34px;background:var(--board2);
+  border:2px dashed var(--line);border-radius:10px;cursor:pointer;color:var(--ink)}
+.memori button.done{border-color:var(--green);opacity:.75}
+.pancobar{height:26px;background:var(--board2);border:1.5px solid var(--line);border-radius:8px;overflow:hidden;margin:8px 0}
+.pancobar i{display:block;height:100%;width:0%;transition:width .12s}
+.simonrow{display:flex;gap:10px;justify-content:center;margin:14px 0}
+.simonrow button{width:58px;height:58px;border-radius:50%;border:3px solid rgba(255,255,255,.25);cursor:pointer}
+.seqdots{display:flex;gap:8px;justify-content:center;margin:12px 0}
+.seqdots i{width:30px;height:30px;border-radius:50%;display:block;border:2px solid rgba(255,255,255,.3)}
 @media (max-width:420px){.choices{grid-template-columns:1fr}.modes{grid-template-columns:1fr 1fr}}
 </style>
 </head>
@@ -195,6 +210,7 @@ footer{text-align:center;color:#6f6450;font-size:12px;margin-top:34px;letter-spa
 
     <h2 style="margin-top:22px">Pilih game</h2>
     <p class="small">Yang buat arena yang milih, yang satu lagi lihat pilihannya berubah langsung.</p>
+    <input type="text" id="modeSearch" placeholder="Cari game… (51 game, semua 20 ronde)" autocomplete="off">
     <div class="modes" id="modeGrid"></div>
 
     <button class="btn yellow" id="readyBtn">Aku siap</button>
@@ -290,26 +306,74 @@ footer{text-align:center;color:#6f6450;font-size:12px;margin-top:34px;letter-spa
 "use strict";
 /* ================= data game ================= */
 const MODES=[
- {id:"mix",no:"00",name:"Mix Match",desc:"Semua game gantian dalam satu sesi. Yang paling seru.",total:10,wide:true},
- {id:"gambar",no:"01",name:"Gambar Live",desc:"Dia gambar, kamu nebak. Coretannya jalan langsung.",total:10},
- {id:"lokasi",no:"02",name:"Tebak Lokasi",desc:"Foto tempat di Indonesia, pasang pin di peta.",total:8},
- {id:"bahasa",no:"03",name:"Tebak Bahasa",desc:"Kalimat aneh, ini bahasa apa coba?",total:8},
- {id:"emoji",no:"04",name:"Tebak Emoji",desc:"Rangkaian emoji jadi frasa apa?",total:8},
- {id:"bendera",no:"05",name:"Tebak Bendera",desc:"Bendera negara mana ini?",total:8},
- {id:"harga",no:"06",name:"Tebak Harga",desc:"Kira-kira berapa harganya sekarang?",total:8},
- {id:"pukul",no:"07",name:"Pukul-Pukul",desc:"Pukul kucing dan bintang yang muncul. Jangan kena bom.",total:3},
- {id:"suit",no:"08",name:"Suit Jepang",desc:"Batu, gunting, kertas. Pilih diam-diam, buka bareng.",total:5},
- {id:"cepat",no:"09",name:"Siapa Cepat",desc:"Tunggu hijau, terus pencet duluan. Kepencet duluan kena minus.",total:5},
- {id:"sambung",no:"10",name:"Sambung Kata",desc:"Gantian nyambung huruf terakhir. Yang kehabisan waktu kalah ronde.",total:3}
+ {id:"mix",no:"00",name:"Mix Match",desc:"Semua game gantian dalam satu sesi. Yang paling seru.",total:20,wide:true},
+ {id:"gambar",no:"01",name:"Gambar Live",desc:"Dia gambar, kamu nebak. Coretannya jalan langsung.",total:20},
+ {id:"lokasi",no:"02",name:"Tebak Lokasi",desc:"Foto tempat di Indonesia, pasang pin di peta.",total:20},
+ {id:"bahasa",no:"03",name:"Tebak Bahasa",desc:"Kalimat aneh, ini bahasa apa coba?",total:20},
+ {id:"emoji",no:"04",name:"Tebak Emoji",desc:"Rangkaian emoji jadi frasa apa?",total:20},
+ {id:"bendera",no:"05",name:"Tebak Bendera",desc:"Bendera negara mana ini?",total:20},
+ {id:"harga",no:"06",name:"Tebak Harga",desc:"Kira-kira berapa harganya sekarang?",total:20},
+ {id:"pukul",no:"07",name:"Pukul-Pukul",desc:"Pukul kucing dan bintang yang muncul. Jangan kena bom.",total:20},
+ {id:"suit",no:"08",name:"Suit Jepang",desc:"Batu, gunting, kertas. Pilih diam-diam, buka bareng.",total:20},
+ {id:"cepat",no:"09",name:"Siapa Cepat",desc:"Tunggu hijau, terus pencet duluan. Kepencet duluan kena minus.",total:20},
+ {id:"sambung",no:"10",name:"Sambung Kata",desc:"Gantian nyambung huruf terakhir. Yang kehabisan waktu kalah ronde.",total:20},
+ {id:"xoxo",no:"11",name:"XOXO",desc:"Tic-tac-toe berdua. Tiga berderet menang.",total:20},
+ {id:"tembak",no:"12",name:"Tembak-Tembakan",desc:"Tembak target dan bebek yang muncul. Jangan kena bom.",total:20},
+ {id:"panco",no:"13",name:"Adu Panco Tap",desc:"Tap secepatnya sampai bar penuh duluan.",total:20},
+ {id:"dadu",no:"14",name:"Adu Dadu",desc:"Lempar dadu, angka lebih besar menang.",total:20},
+ {id:"tebakangka",no:"15",name:"Tebak Angka",desc:"Angka rahasia 1-100, tebakan terdekat menang.",total:20},
+ {id:"kartu",no:"16",name:"Kartu Tinggi",desc:"Ambil kartu, yang lebih tinggi menang.",total:20},
+ {id:"simon",no:"17",name:"Ikuti Pola",desc:"Ingat urutan warnanya, ulangi persis.",total:20},
+ {id:"ketik",no:"18",name:"Adu Ketik",desc:"Ketik frasanya persis, siapa cepat dia dapat.",total:20},
+ {id:"memori",no:"19",name:"Memori Pasangan",desc:"Balik kartu, cari pasangan yang sama.",total:20},
+ {id:"ibukota",no:"20",name:"Tebak Ibukota",desc:"Ibukota negara ini apa?",total:20},
+ {id:"matauang",no:"21",name:"Tebak Mata Uang",desc:"Uang negara mana ini?",total:20},
+ {id:"hewan",no:"22",name:"Tebak Hewan",desc:"Emoji ini hewan apa?",total:20},
+ {id:"buah",no:"23",name:"Tebak Buah",desc:"Emoji ini buah apa?",total:20},
+ {id:"profesi",no:"24",name:"Tebak Profesi",desc:"Emoji ini kerja apa?",total:20},
+ {id:"matematika",no:"25",name:"Kuis Matematika",desc:"Hitung cepat, jangan pakai kalkulator.",total:20},
+ {id:"urutan",no:"26",name:"Urutan Angka",desc:"Angka berikutnya apa?",total:20},
+ {id:"lawankata",no:"27",name:"Lawan Kata",desc:"Kebalikannya apa?",total:20},
+ {id:"sinonim",no:"28",name:"Persamaan Kata",desc:"Kata yang artinya sama.",total:20},
+ {id:"singkatan",no:"29",name:"Tebak Singkatan",desc:"Kepanjangannya apa?",total:20},
+ {id:"planet",no:"30",name:"Tebak Planet",desc:"Soal luar angkasa.",total:20},
+ {id:"organ",no:"31",name:"Tubuh Kita",desc:"Organ dan fungsinya.",total:20},
+ {id:"alatmusik",no:"32",name:"Tebak Alat Musik",desc:"Emoji ini alat musik apa?",total:20},
+ {id:"kendaraan",no:"33",name:"Tebak Kendaraan",desc:"Emoji ini kendaraan apa?",total:20},
+ {id:"olahraga",no:"34",name:"Tebak Olahraga",desc:"Emoji ini olahraga apa?",total:20},
+ {id:"makanan",no:"35",name:"Tebak Makanan",desc:"Emoji ini makanan apa?",total:20},
+ {id:"warnacampur",no:"36",name:"Campur Warna",desc:"Dua warna dicampur jadi apa?",total:20},
+ {id:"peribahasa",no:"37",name:"Peribahasa",desc:"Lengkapi peribahasanya.",total:20},
+ {id:"lirik",no:"38",name:"Lagu Anak",desc:"Lengkapi liriknya.",total:20},
+ {id:"benarsalah",no:"39",name:"Benar atau Salah",desc:"Fakta ini bener nggak?",total:20},
+ {id:"perkalian",no:"40",name:"Perkalian Cepat",desc:"Kali-kalian kilat.",total:20},
+ {id:"pecahan",no:"41",name:"Pecahan",desc:"Soal pecahan ringan.",total:20},
+ {id:"jam",no:"42",name:"Baca Jam",desc:"Soal waktu dan menit.",total:20},
+ {id:"kalender",no:"43",name:"Kalender",desc:"Soal hari dan tanggal.",total:20},
+ {id:"benua",no:"44",name:"Tebak Benua",desc:"Negara ini di benua apa?",total:20},
+ {id:"provinsi",no:"45",name:"Ibukota Provinsi",desc:"Ibukota provinsinya apa?",total:20},
+ {id:"pulau",no:"46",name:"Tebak Pulau",desc:"Kota ini di pulau apa?",total:20},
+ {id:"sungai",no:"47",name:"Tebak Sungai",desc:"Sungai ini mengalir di mana?",total:20},
+ {id:"gunung",no:"48",name:"Tebak Gunung",desc:"Gunung ini di negara mana?",total:20},
+ {id:"ejaan",no:"49",name:"Ejaan Benar",desc:"Mana penulisan yang benar?",total:20},
+ {id:"hurufhilang",no:"50",name:"Huruf Hilang",desc:"Huruf apa yang hilang?",total:20},
+ {id:"pantun",no:"51",name:"Sambung Pantun",desc:"Pilih kata yang berima.",total:20}
 ];
-const MIX=["gambar","lokasi","bahasa","emoji","pukul","suit","bendera","harga","cepat","sambung"];
-const TIMES={gambar:90000,lokasi:75000,bahasa:30000,emoji:45000,bendera:20000,harga:30000,pukul:30000,suit:15000,cepat:9000,sambung:20000};
-const KIND_LABEL={gambar:"Gambar Live",lokasi:"Tebak Lokasi",bahasa:"Tebak Bahasa",emoji:"Tebak Emoji",bendera:"Tebak Bendera",harga:"Tebak Harga",pukul:"Pukul-Pukul",suit:"Suit Jepang",cepat:"Siapa Cepat",sambung:"Sambung Kata"};
+const MIX=MODES.filter(m=>m.id!=="mix").map(m=>m.id);
+const TIMES={gambar:90000,lokasi:75000,bahasa:30000,emoji:45000,bendera:20000,harga:30000,pukul:30000,suit:15000,cepat:9000,sambung:20000,xoxo:90000,tembak:30000,panco:20000,dadu:15000,tebakangka:30000,kartu:15000,simon:45000,ketik:45000,memori:120000};
+MODES.forEach(m=>{if(!TIMES[m.id])TIMES[m.id]=30000;});
+const KIND_LABEL={};MODES.forEach(m=>KIND_LABEL[m.id]=m.name);
 
 const WORDS=["apoteker","obat pusing","resep dokter","gitar akustik","senar putus","kucing bolu","pita merah","tas rotan","anak anjing","mie instan","es teh","bakso","sate padang","durian","rambutan","hujan deras","payung bocor","motor mogok","ban kempes","helm","lampu merah","jembatan","sawah","gunung","danau toba","kopi susu","nasi padang","rendang","sambal","kerupuk","telur dadar","wajan","kompor","kulkas","kipas angin","bantal","selimut","alarm pagi","kampus","buku tebal","pulpen habis","charger hp","kuota habis","sinyal hilang","video call","voice note","stiker wa","pelukan","pegangan tangan","kereta api","stasiun","tiket bus","koper","foto blur","cermin","sisir","lipstik","parfum","sepatu baru","kaos kaki bolong","jas hujan","petir","pelangi","bintang jatuh","bulan purnama","matahari terbit","pantai","pasir","kerang","kepiting","ubur ubur","lumba lumba","paus","hiu","penyu","burung hantu","kupu kupu","lebah","semut","nyamuk","cicak","kodok","ular","gajah","jerapah","panda","koala","penguin","pohon natal","kado natal","sinterklas","rusa kutub","laut","kapal karam","warung kopi","gorengan","martabak","seblak","ayam geprek","nasi goreng","soto ayam","bubur ayam","ketupat","es kelapa","jus alpukat","boba","roti bakar","pisang goreng","jagung bakar","ikan bakar","udang","cumi","mata ngantuk","perut bunyi","senyum malu","pipi merah","tangan dingin","jaket tebal","sepatu basah","jalan becek","lampu mati","pintu terkunci","kunci hilang","dompet kosong","celengan ayam","hari libur","piknik","tenda","api unggun","hutan","air terjun","sungai","perahu","layang layang","balon udara","pesawat kertas","roket","awan","bulan sabit","salju","es batu","lilin","korek api"];
 const WORDS_EXTRA=["tenda biru","kunci motor","helm proyek","sepatu roda","layangan putus","balon sabun","permen karet","es krim coklat","donat gula","roti tawar","selai stroberi","susu kotak","teh botol","kopi hitam","gula aren","garam dapur","cabai rawit","bawang merah","tomat","wortel","kentang goreng","ayam bakar","ikan asin","telur puyuh","keju","mentega","tepung terigu","panci","penggorengan","sendok garpu","piring retak","gelas pecah","botol minum","tas sekolah","buku tulis","penghapus","penggaris","gunting","lem kertas","stapler","kalkulator","jam dinding","jam tangan","kalender","cermin retak","sisir rambut","sikat gigi","pasta gigi","sabun mandi","sampo","handuk","baju basah","celana pendek","rok panjang","topi jerami","kacamata hitam","payung lipat","jas almamater","sepatu boot","sandal jepit","kaos kaki","sarung tangan","masker kain","helm sepeda","sepeda lipat","becak","angkot","ojek online","truk sampah","mobil polisi","ambulans","pemadam kebakaran","pesawat terbang","helikopter","kapal selam","perahu layar","rakit bambu","jembatan gantung","menara jam","kincir angin","sumur tua","pohon mangga","pohon kelapa","bunga matahari","mawar merah","melati","anggrek","kaktus","daun pisang","buah naga","mangga muda","jeruk nipis","apel merah","anggur ungu","semangka","nanas","pepaya","alpukat","stroberi","kucing oren","anjing kampung","ayam jago","bebek","kambing","sapi perah","kerbau","kuda poni","monyet","harimau","singa","zebra","badak","kanguru","beruang","rusa","tupai","kelinci","hamster","ikan mas","ikan lele","gurita","bintang laut","kuda laut","burung merpati","ayam kampung","telur ayam","sarang burung","jaring laba laba","kupu kupu malam","kunang kunang","capung","belalang","kecoa","tikus","ular sawah","buaya","kura kura","katak hijau","ikan hiu","paus biru","lumba lumba","penguin kecil","burung hantu","elang","merak","flamingo","angsa putih","rumah pohon","pondok bambu","gubuk sawah","warung nasi","pasar malam","taman bermain","kolam renang","lapangan bola","gawang","bola basket","raket bulutangkis","shuttlecock","papan catur","dadu","kartu remi","puzzle","boneka beruang","mobil mainan","kereta mainan","balok kayu","yoyo","gasing","kelereng","petasan","kembang api","lampion","lentera","obor","api unggun","tenda camping","ransel gunung","kompas","peta harta karun","teropong","kamera film","tripod","mikrofon","speaker","headphone","radio tua","televisi","remote tv","kipas angin","ac bocor","lampu neon","senter","baterai","kabel charger","powerbank","laptop","mouse komputer","keyboard","printer","flashdisk","router wifi","antena tv","parabola","mesin cuci","setrika","vacuum cleaner","sapu lidi","pel lantai","ember","gayung","keran air","shower","bak mandi","toilet duduk","wastafel","cermin kamar mandi","lemari pakaian","meja belajar","kursi goyang","sofa empuk","karpet merah","tirai jendela","pot bunga","tanaman hias","pagar kayu","gerbang besi","atap genteng","tangga kayu","pintu gerbang","jendela kaca","balkon","teras rumah","garasi motor","kandang ayam","kolam ikan","sumur bor","tangki air","panel surya","turbin angin","bendungan","sungai kering","air terjun","gua batu","tebing curam","padang rumput","hutan pinus","kebun teh","ladang jagung","sawah terasering","tambak garam","pelabuhan","mercusuar","dermaga kayu","pasar ikan","pelelangan","stasiun kereta","halte bus","bandara","terminal","perempatan jalan","zebra cross","trotoar","got mampet","tiang listrik","kabel kusut","pohon tumbang","banjir rob","longsor","gempa bumi","gunung meletus","tsunami","puting beliung","hujan es","kabut pagi","embun","salju turun","es krim leleh","coklat batangan","permen lolipop","keripik singkong","kacang goreng","kuaci","popcorn","sosis bakar","nugget ayam","dimsum","sushi","ramen","pizza keju","burger ayam","kentang tumbuk","salad buah","sup ayam","bubur kacang hijau","kolak pisang","cendol","es campur","soda gembira","air kelapa muda","jus mangga","smoothie stroberi","teh tarik","kopi tubruk","wedang jahe","jamu kunyit","obat batuk","vitamin c","plester luka","termometer","stetoskop","jarum suntik","infus","kursi roda","tongkat jalan","kacamata baca","alat bantu dengar","gigi palsu","rambut palsu","topeng monyet","badut ulang tahun","sulap kartu","sirkus","akrobat","juggling bola","tarian tradisional","wayang kulit","gamelan","angklung","rebana","gendang","seruling bambu","biola","piano","drum","trompet","saksofon","harmonika","ukulele","bass gitar","mic karaoke","panggung konser","tiket konser","poster film","bioskop","layar tancap","kamera pengawas","sidik jari","kunci gembok","brankas","celengan babi","dompet kulit","tas selempang","koper besar","paspor","tiket pesawat","boarding pass","peta dunia","globe","teleskop","mikroskop","tabung reaksi","labu erlenmeyer","jas lab","sarung tangan karet","masker oksigen","tabung gas","kompor gas","rice cooker","blender","oven listrik","kulkas dua pintu","freezer","dispenser air","galon air","teko listrik","cangkir teh","mug kopi","tatakan gelas","nampan","talenan","pisau dapur","parutan keju","saringan teh","centong nasi","spatula","wok pan","panci presto","kukusan bambu","lesung batu","cobek sambal","ulekan","timbangan dapur","jam pasir","stopwatch","peluit wasit","medali emas","piala juara","bendera merah putih","umbul umbul","panggung tujuh belasan","lomba balap karung","panjat pinang","tarik tambang","makan kerupuk","balap kelereng","estafet air"];
 WORDS.push(...WORDS_EXTRA);
 
+
+(function(){
+  const sifat=["terbang","menari","tidur","berlari","tersenyum","menangis","tertawa","melompat","berenang","memanjat","bernyanyi","bermain gitar","makan mie","minum kopi","pakai topi","pakai kacamata","bawa payung","naik sepeda","naik motor","main bola","baca buku","tidur siang","mandi hujan","kejar kupu-kupu","pegang balon","bawa kado","pakai jas hujan","main layangan","memancing","berkemah"];
+  const benda=["kucing","anjing","kelinci","panda","koala","penguin","bebek","ayam","kambing","sapi","kuda","gajah","jerapah","monyet","beruang","rusa","tupai","hamster","burung hantu","flamingo","gurita","kepiting","kura-kura","katak","siput","lebah","kupu-kupu","robot","boneka","badut","astronaut","perompak","putri","pangeran","nenek","kakek","bayi","dokter","koki","petani","pilot"];
+  benda.forEach(b=>sifat.forEach(t=>WORDS.push(b+" "+t)));
+})();
 const COLORS=["#26221c","#d64550","#e07b24","#e3b505","#2f9e44","#1971c2","#7048e8","#d96f8c","#8a5a2b"];
 const PAPER="#f7efdd";
 
@@ -627,8 +691,140 @@ HARGA.push(
  {item:"Emas perhiasan 1 gram",price:1400000,min:800000,max:2200000}
 );
 WORDS.push(...["nasi padang","rendang sapi","sate madura","bakso urat","mie ayam jamur","gado gado","ketoprak","lontong sayur","bubur ayam","nasi uduk","ayam penyet","bebek goreng","ikan bakar","udang saus padang","cumi goreng tepung","kepiting saus tiram","sup buntut","soto betawi","rawon","coto makassar","konro bakar","pempek kapal selam","tekwan","model ikan","mie celor","laksan","burgo","tempoyak","pindang patin","brengkes tempoyak","gulai tempoyak","sambal terasi","sambal matah","sambal dabu dabu","rica rica","woku belanga","tinutuan","milu siram","binte biluhuta","sate lilit","lawar bali","babi guling","ayam betutu","sate plecing","plecing kangkung","ayam taliwang","sate rembiga","sego kucing","angkringan","wedang uwuh","sekoteng","ronde jahe","es dawet ayu","es doger","es teler","es oyen","es campur","sop buah","jus alpukat","jus sirsak","jus jambu","es kelapa muda","degan bakar","teh poci","kopi luwak","kopi gayo","kopi toraja","kopi kintamani","matcha latte","taro latte","red velvet cake","cheesecake","tiramisu","brownies kukus","lapis legit","bika ambon","bolu meranti","kue cubit","kue ape","kue rangi","serabi solo","klepon","onde onde","wingko babat","getuk lindri","cenil","lupis","putu ayu","dadar gulung","lemper ayam","arem arem","risoles mayo","pastel isi sayur","kroket kentang","lumpia semarang","tahu isi","tempe mendoan","bakwan jagung","perkedel jagung","pisang goreng kipas","ubi goreng","singkong keju","tape singkong","peuyeum","dodol garut","jenang kudus","wingko","bakpia pathok","yangko","mochi sukabumi","kue lapis","bolu kukus mekar","putri salju","nastar nanas","kastengel","sagu keju","lidah kucing","semprit","kue kering lebaran","ketupat lebaran","opor ayam","sambal goreng ati","rendang jengkol","semur jengkol","balado telur","telur balado","ayam balado","dendeng balado","paru goreng","babat gongso","iso sapi","limpa sapi","otak sapi","tunjang sapi","kikil sapi","cincang sapi","gulai kambing","tongseng kambing","sate kambing muda","sop kambing","nasi kebuli","nasi biryani","nasi mandhi","kebab turki","shawarma ayam","falafel","hummus","pita bread","pizza pepperoni","spaghetti aglio olio","fettuccine alfredo","lasagna","mac and cheese","steak sapi","chicken katsu","teriyaki ayam","sushi salmon","sashimi tuna","ramen miso","udon kuah","takoyaki","okonomiyaki","gyoza","shabu shabu","yakiniku","bibimbap","tteokbokki","kimchi","bulgogi","jajangmyeon","hotteok","bingsu","mango sticky rice","tom yum","pad thai","som tam","pho sapi","banh mi","spring roll vietnam","laksa singapura","hainanese chicken rice","char kway teow","roti canai","nasi lemak","teh tarik malaysia","cendol durian","ais kacang","satay kajang","rendang tok","asam pedas","ikan bakar portugis"]);
+/* ================= bank kuis tambahan ================= */
+const PAIRS={
+matauang:[["Jepang","Yen"],["Korea Selatan","Won"],["Tiongkok","Yuan"],["India","Rupee"],["Thailand","Baht"],["Malaysia","Ringgit"],["Singapura","Dolar Singapura"],["Inggris","Poundsterling"],["Amerika Serikat","Dolar Amerika"],["Australia","Dolar Australia"],["Kanada","Dolar Kanada"],["Swiss","Franc Swiss"],["Arab Saudi","Riyal"],["Uni Emirat Arab","Dirham"],["Qatar","Riyal Qatar"],["Turki","Lira"],["Rusia","Rubel"],["Brasil","Real"],["Meksiko","Peso"],["Filipina","Peso Filipina"],["Vietnam","Dong"],["Kamboja","Riel"],["Myanmar","Kyat"],["Bangladesh","Taka"],["Pakistan","Rupee Pakistan"],["Sri Lanka","Rupee Sri Lanka"],["Nepal","Rupee Nepal"],["Mesir","Pound Mesir"],["Afrika Selatan","Rand"],["Selandia Baru","Dolar Selandia Baru"]],
+hewan:[["🦁","Singa"],["🐯","Harimau"],["🐘","Gajah"],["🦒","Jerapah"],["🦓","Zebra"],["🦏","Badak"],["🦛","Kuda nil"],["🐊","Buaya"],["🐢","Kura-kura"],["🐍","Ular"],["🦎","Kadal"],["🐙","Gurita"],["🦑","Cumi-cumi"],["🦀","Kepiting"],["🦐","Udang"],["🐳","Paus"],["🐬","Lumba-lumba"],["🦈","Hiu"],["🐧","Penguin"],["🦉","Burung hantu"],["🦅","Elang"],["🦆","Bebek"],["🦢","Angsa"],["🦩","Flamingo"],["🦚","Merak"],["🦜","Burung beo"],["🐒","Monyet"],["🦍","Gorila"],["🐼","Panda"],["🐨","Koala"],["🦘","Kanguru"],["🦔","Landak"],["🦇","Kelelawar"],["🐺","Serigala"],["🦊","Rubah"],["🐻","Beruang"],["🐸","Katak"],["🐌","Siput"],["🦋","Kupu-kupu"],["🐝","Lebah"]],
+buah:[["🍎","Apel"],["🍐","Pir"],["🍊","Jeruk"],["🍋","Lemon"],["🍌","Pisang"],["🍉","Semangka"],["🍇","Anggur"],["🍓","Stroberi"],["🫐","Bluberi"],["🍒","Ceri"],["🍑","Persik"],["🥭","Mangga"],["🍍","Nanas"],["🥥","Kelapa"],["🥝","Kiwi"],["🍅","Tomat"],["🥑","Alpukat"],["🍆","Terong"],["🥕","Wortel"],["🌽","Jagung"],["🥔","Kentang"],["🧄","Bawang putih"],["🧅","Bawang bombai"],["🥦","Brokoli"],["🥒","Mentimun"],["🌶️","Cabai"],["🫑","Paprika"],["🍄","Jamur"],["🥜","Kacang tanah"]],
+profesi:[["👨‍⚕️","Dokter"],["👩‍⚕️","Dokter"],["👨‍🏫","Guru"],["👩‍🏫","Guru"],["👮","Polisi"],["👨‍🚒","Pemadam kebakaran"],["👨‍🍳","Koki"],["👩‍🍳","Koki"],["👨‍🌾","Petani"],["👨‍🔧","Montir"],["👨‍🏭","Pekerja pabrik"],["👨‍💻","Programmer"],["👩‍💻","Programmer"],["👨‍🎨","Pelukis"],["👨‍🎤","Penyanyi"],["👨‍✈️","Pilot"],["👨‍🚀","Astronaut"],["👷","Pekerja bangunan"],["🕵️","Detektif"],["👨‍⚖️","Hakim"],["👩‍⚖️","Hakim"],["👨‍🔬","Ilmuwan"],["👩‍🔬","Ilmuwan"],["💇","Penata rambut"],["💅","Perias kuku"],["🧑‍🚒","Pemadam kebakaran"]],
+alatmusik:[["🎸","Gitar"],["🎹","Piano"],["🎻","Biola"],["🥁","Drum"],["🎺","Trompet"],["🎷","Saksofon"],["🪕","Banjo"],["🪗","Akordion"],["🎤","Mikrofon"],["🎧","Headphone"],["🪘","Gendang"],["🎼","Partitur musik"],["🪈","Seruling"],["🎵","Nada musik"]],
+kendaraan:[["🚗","Mobil"],["🚕","Taksi"],["🚌","Bus"],["🚎","Bus troli"],["🏎️","Mobil balap"],["🚓","Mobil polisi"],["🚑","Ambulans"],["🚒","Truk pemadam"],["🚚","Truk"],["🚜","Traktor"],["🏍️","Motor"],["🛵","Skuter"],["🚲","Sepeda"],["🛴","Skuter tendang"],["🚂","Kereta api"],["🚆","Kereta cepat"],["✈️","Pesawat"],["🚁","Helikopter"],["🚀","Roket"],["⛵","Perahu layar"],["🚢","Kapal"],["🛶","Kano"],["🚤","Speedboat"],["🛺","Becak motor"]],
+olahraga:[["⚽","Sepak bola"],["🏀","Basket"],["🏈","American football"],["⚾","Bisbol"],["🎾","Tenis"],["🏐","Voli"],["🏉","Rugbi"],["🎱","Biliar"],["🏓","Tenis meja"],["🏸","Bulutangkis"],["🥅","Gawang"],["🏒","Hoki es"],["🏑","Hoki lapangan"],["🥍","Lacrosse"],["🏏","Kriket"],["⛳","Golf"],["🏹","Panahan"],["🎣","Memancing"],["🥊","Tinju"],["🥋","Bela diri"],["🛹","Skateboard"],["🛼","Sepatu roda"],["🏊","Renang"],["🚴","Balap sepeda"],["🏇","Pacuan kuda"],["🤸","Senam"],["🏋️","Angkat besi"],["🤺","Anggar"]],
+makanan:[["🍔","Burger"],["🍟","Kentang goreng"],["🍕","Pizza"],["🌭","Hot dog"],["🥪","Sandwich"],["🌮","Taco"],["🌯","Burrito"],["🍜","Mie ramen"],["🍝","Spageti"],["🍣","Sushi"],["🍱","Bento"],["🍛","Nasi kari"],["🍚","Nasi"],["🍙","Onigiri"],["🥟","Pangsit"],["🍤","Udang goreng"],["🍦","Es krim"],["🍩","Donat"],["🍪","Kue kering"],["🎂","Kue ulang tahun"],["🍰","Kue potong"],["🧁","Cupcake"],["🍫","Coklat"],["🍬","Permen"],["🍿","Popcorn"],["🥞","Pancake"],["🧇","Wafel"],["🥓","Bacon"],["🍳","Telur mata sapi"],["🥗","Salad"]],
+lawankata:[["besar","kecil"],["tinggi","rendah"],["cepat","lambat"],["panas","dingin"],["terang","gelap"],["berat","ringan"],["kuat","lemah"],["kaya","miskin"],["senang","sedih"],["berani","takut"],["rajin","malas"],["bersih","kotor"],["baru","lama"],["muda","tua"],["panjang","pendek"],["lebar","sempit"],["dalam","dangkal"],["keras","lembut"],["kasar","halus"],["manis","pahit"],["asin","tawar"],["ramai","sepi"],["mahal","murah"],["susah","mudah"],["jauh","dekat"],["atas","bawah"],["kiri","kanan"],["depan","belakang"],["awal","akhir"],["hidup","mati"],["naik","turun"],["masuk","keluar"],["buka","tutup"],["datang","pergi"],["tanya","jawab"],["menang","kalah"],["pintar","bodoh"],["sehat","sakit"],["aman","bahaya"],["damai","perang"]],
+sinonim:[["senang","gembira"],["sedih","duka"],["marah","gusar"],["takut","ngeri"],["cepat","lekas"],["lambat","pelan"],["besar","agung"],["kecil","mungil"],["cantik","elok"],["pintar","cerdas"],["kuat","perkasa"],["lemah","rapuh"],["kaya","berada"],["miskin","melarat"],["rajin","giat"],["malas","enggan"],["bersih","jernih"],["kotor","kumal"],["terang","benderang"],["gelap","kelam"],["panas","terik"],["dingin","sejuk"],["jauh","jarak"],["dekat","rapat"],["mudah","gampang"],["susah","sulit"],["mulai","awal"],["selesai","tamat"],["lihat","pandang"],["dengar","simak"],["bicara","berkata"],["jalan","melangkah"],["lari","berlari"],["makan","menyantap"],["minum","meneguk"],["tidur","lelap"],["bangun","terjaga"],["cinta","sayang"],["benci","jijik"],["harap","ingin"]],
+singkatan:[["NKRI","Negara Kesatuan Republik Indonesia"],["Pancasila","Lima dasar negara"],["KTP","Kartu Tanda Penduduk"],["SIM","Surat Izin Mengemudi"],["STNK","Surat Tanda Nomor Kendaraan"],["BPJS","Badan Penyelenggara Jaminan Sosial"],["KPK","Komisi Pemberantasan Korupsi"],["DPR","Dewan Perwakilan Rakyat"],["MPR","Majelis Permusyawaratan Rakyat"],["TVRI","Televisi Republik Indonesia"],["RRI","Radio Republik Indonesia"],["PLN","Perusahaan Listrik Negara"],["PDAM","Perusahaan Daerah Air Minum"],["SMA","Sekolah Menengah Atas"],["SMP","Sekolah Menengah Pertama"],["SD","Sekolah Dasar"],["TK","Taman Kanak-kanak"],["PT","Perseroan Terbatas"],["CV","Commanditaire Vennootschap"],["ATM","Anjungan Tunai Mandiri"],["HP","Handphone"],["WA","WhatsApp"],["IG","Instagram"],["FB","Facebook"],["GPS","Global Positioning System"],["USB","Universal Serial Bus"],["CPU","Central Processing Unit"],["RAM","Random Access Memory"],["WIFI","Wireless Fidelity"],["PPN","Pajak Pertambahan Nilai"]],
+planet:[["Planet terdekat dari Matahari","Merkurius"],["Planet terpanas","Venus"],["Planet merah","Mars"],["Planet terbesar","Jupiter"],["Planet bercincin paling jelas","Saturnus"],["Planet terjauh dari Matahari","Neptunus"],["Planet tempat kita tinggal","Bumi"],["Planet yang miring sumbunya","Uranus"],["Satelit alami Bumi","Bulan"],["Bintang terdekat dari Bumi","Matahari"],["Galaksi tempat Bumi berada","Bima Sakti"],["Planet yang disebut bintang fajar","Venus"],["Gunung tertinggi di tata surya ada di planet","Mars"],["Planet dengan badai Bintik Merah Besar","Jupiter"],["Planet kerdil yang dulu disebut planet","Pluto"]],
+organ:[["Memompa darah ke seluruh tubuh","Jantung"],["Tempat pertukaran oksigen","Paru-paru"],["Menyaring darah dan membuat urine","Ginjal"],["Pusat kendali tubuh","Otak"],["Mencerna makanan dengan asam","Lambung"],["Organ terbesar tubuh manusia","Kulit"],["Membantu mencerna lemak dan menyaring racun","Hati"],["Tempat makanan diserap sari-sarinya","Usus halus"],["Mengatur gula darah dengan insulin","Pankreas"],["Melihat cahaya dan warna","Mata"],["Mendengar suara","Telinga"],["Mencium bau","Hidung"],["Mengecap rasa","Lidah"],["Menopang tubuh dan melindungi organ","Tulang"],["Menggerakkan tulang","Otot"],["Mengalirkan darah dari jantung","Pembuluh arteri"],["Mengalirkan darah ke jantung","Pembuluh vena"],["Tempat janin tumbuh","Rahim"],["Menghasilkan empedu","Hati"],["Menyimpan urine","Kandung kemih"]],
+warnacampur:[["Merah + kuning","Oranye"],["Biru + kuning","Hijau"],["Merah + biru","Ungu"],["Merah + putih","Pink"],["Hitam + putih","Abu-abu"],["Biru + putih","Biru muda"],["Kuning + putih","Kuning muda"],["Merah + hijau","Coklat"],["Biru + oranye","Coklat"],["Ungu + kuning","Coklat"],["Hijau + biru","Toska"],["Pink + biru","Ungu muda"]],
+peribahasa:[["Berat sama dipikul, ringan sama …","dijinjing"],["Sedikit-sedikit, lama-lama menjadi …","bukit"],["Bagai pinang dibelah …","dua"],["Air beriak tanda tak …","dalam"],["Tong kosong nyaring …","bunyinya"],["Sambil menyelam minum …","air"],["Ada udang di balik …","batu"],["Besar pasak daripada …","tiang"],["Seperti katak dalam …","tempurung"],["Hujan emas di negeri orang, hujan batu di negeri …","sendiri"],["Rajin pangkal …","pandai"],["Hemat pangkal …","kaya"],["Bersih pangkal …","sehat"],["Malu bertanya sesat di …","jalan"],["Tak ada rotan akar pun …","jadi"],["Berakit-rakit ke hulu, berenang-renang ke …","tepian"],["Sedia payung sebelum …","hujan"],["Menepuk air di dulang, terpercik muka …","sendiri"],["Gajah di pelupuk mata tak tampak, semut di seberang lautan …","tampak"],["Sekali merengkuh dayung, dua tiga pulau …","terlampaui"]],
+lirik:[["Balonku ada lima, rupa-rupa …","warnanya"],["Cicak cicak di dinding, diam diam …","merayap"],["Bintang kecil di langit yang …","biru"],["Pelangi pelangi alangkah …","indahmu"],["Topi saya bundar, bundar topi …","saya"],["Lihat kebunku penuh dengan …","bunga"],["Naik naik ke puncak …","gunung"],["Dua mata saya, hidung saya …","satu"],["Satu satu aku sayang …","ibu"],["Kasih ibu kepada beta tak terhingga sepanjang …","masa"],["Burung kakak tua hinggap di …","jendela"],["Ambilkan bulan bu, ambilkan bulan …","bu"],["Bangun tidur ku terus …","mandi"],["Aku anak sehat tubuhku …","kuat"],["Potong bebek angsa masak di …","kuali"]],
+benua:[["Indonesia","Asia"],["Jepang","Asia"],["Mesir","Afrika"],["Nigeria","Afrika"],["Prancis","Eropa"],["Jerman","Eropa"],["Brasil","Amerika Selatan"],["Argentina","Amerika Selatan"],["Kanada","Amerika Utara"],["Meksiko","Amerika Utara"],["Australia","Oseania"],["Selandia Baru","Oseania"],["India","Asia"],["Kenya","Afrika"],["Italia","Eropa"],["Peru","Amerika Selatan"],["Amerika Serikat","Amerika Utara"],["Tiongkok","Asia"],["Maroko","Afrika"],["Spanyol","Eropa"]],
+provinsi:[["Sumatera Utara","Medan"],["Aceh","Banda Aceh"],["Sumatera Barat","Padang"],["Riau","Pekanbaru"],["Kepulauan Riau","Tanjung Pinang"],["Jambi","Jambi"],["Sumatera Selatan","Palembang"],["Bengkulu","Bengkulu"],["Lampung","Bandar Lampung"],["Bangka Belitung","Pangkal Pinang"],["DKI Jakarta","Jakarta"],["Jawa Barat","Bandung"],["Banten","Serang"],["Jawa Tengah","Semarang"],["DI Yogyakarta","Yogyakarta"],["Jawa Timur","Surabaya"],["Bali","Denpasar"],["Nusa Tenggara Barat","Mataram"],["Nusa Tenggara Timur","Kupang"],["Kalimantan Barat","Pontianak"],["Kalimantan Tengah","Palangka Raya"],["Kalimantan Selatan","Banjarmasin"],["Kalimantan Timur","Samarinda"],["Kalimantan Utara","Tanjung Selor"],["Sulawesi Utara","Manado"],["Gorontalo","Gorontalo"],["Sulawesi Tengah","Palu"],["Sulawesi Barat","Mamuju"],["Sulawesi Selatan","Makassar"],["Sulawesi Tenggara","Kendari"],["Maluku","Ambon"],["Maluku Utara","Sofifi"],["Papua","Jayapura"],["Papua Barat","Manokwari"]],
+pulau:[["Medan","Sumatera"],["Padang","Sumatera"],["Palembang","Sumatera"],["Jakarta","Jawa"],["Bandung","Jawa"],["Semarang","Jawa"],["Surabaya","Jawa"],["Yogyakarta","Jawa"],["Pontianak","Kalimantan"],["Banjarmasin","Kalimantan"],["Samarinda","Kalimantan"],["Makassar","Sulawesi"],["Manado","Sulawesi"],["Palu","Sulawesi"],["Denpasar","Bali"],["Mataram","Lombok"],["Kupang","Timor"],["Ambon","Ambon"],["Jayapura","Papua"],["Manokwari","Papua"]],
+sungai:[["Sungai Nil","Mesir"],["Sungai Amazon","Brasil"],["Sungai Yangtze","Tiongkok"],["Sungai Gangga","India"],["Sungai Mekong","Vietnam"],["Sungai Kapuas","Indonesia"],["Sungai Musi","Indonesia"],["Sungai Mahakam","Indonesia"],["Sungai Barito","Indonesia"],["Sungai Thames","Inggris"],["Sungai Seine","Prancis"],["Sungai Danube","Eropa"],["Sungai Mississippi","Amerika Serikat"],["Sungai Eufrat","Irak"],["Sungai Tigris","Irak"]],
+gunung:[["Gunung Everest","Nepal"],["Gunung Fuji","Jepang"],["Gunung Kilimanjaro","Tanzania"],["Gunung Merapi","Indonesia"],["Gunung Bromo","Indonesia"],["Gunung Rinjani","Indonesia"],["Gunung Semeru","Indonesia"],["Gunung Kerinci","Indonesia"],["Gunung Jayawijaya","Indonesia"],["Gunung Alpen","Swiss"],["Gunung Andes","Amerika Selatan"],["Gunung Aconcagua","Argentina"],["Gunung Denali","Amerika Serikat"],["Gunung Etna","Italia"],["Gunung Vesuvius","Italia"]],
+ejaan:[["apotek","apotik"],["jadwal","jadual"],["nasihat","nasehat"],["izin","ijin"],["praktik","praktek"],["analisis","analisa"],["sistem","sistim"],["teknik","tehnik"],["kualitas","kwalitas"],["kuantitas","kwantitas"],["risiko","resiko"],["karier","karir"],["atlet","atlit"],["film","filem"],["tim","team"],["gim","game"],["ponsel","handphone"],["unduh","download"],["unggah","upload"],["daring","online"],["luring","offline"],["swafoto","selfie"],["pranala","link"],["peladen","server"],["peramban","browser"]],
+pantun:[["Pergi ke pasar membeli pepaya, jangan lupa membeli …","mangga"],["Jalan-jalan ke kota Medan, singgah sebentar membeli …","durian"],["Burung merpati terbang ke awan, hinggap sebentar di pohon …","jambu"],["Anak ayam turun sepuluh, mati satu tinggal …","sembilan"],["Buah manggis buah rambutan, dimakan enak di …","taman"],["Ikan lele ikan patin, dimasak enak pakai …","santan"],["Pergi ke sawah menanam padi, pulang ke rumah membawa …","ubi"],["Bunga mawar bunga melati, harum baunya di …","hati"],["Naik perahu ke seberang, jangan lupa bawa …","dayung"],["Makan nasi pakai sambal, minumnya es …","teh"]]
+};
+const FAKTA=[
+["Kelelawar adalah mamalia.",true],["Penguin bisa terbang jauh.",false],
+["Air mendidih pada 100 derajat Celsius di permukaan laut.",true],
+["Bulan menghasilkan cahayanya sendiri.",false],
+["Jantung manusia berdetak sekitar 100 ribu kali sehari.",true],
+["Ikan paus bernapas dengan insang.",false],
+["Tulang manusia dewasa sekitar 206 buah.",true],
+["Kelelawar itu buta total.",false],
+["Matahari terbit dari timur.",true],["Bumi itu datar.",false],
+["Laba-laba punya delapan kaki.",true],["Serangga punya delapan kaki.",false],
+["Indonesia punya lebih dari 17 ribu pulau.",true],
+["Danau Toba ada di Jawa.",false],["Komodo hanya hidup liar di Indonesia.",true],
+["Es mengapung karena lebih ringan dari air cair.",true],
+["Petir tidak pernah menyambar tempat yang sama dua kali.",false],
+["Rambut dan kuku terus tumbuh setelah meninggal.",false],
+["Gajah tidak bisa melompat.",true],["Burung unta bisa terbang.",false]
+];
+function numChoices(ans,spread){
+  const set=new Set([ans]);
+  while(set.size<4){
+    const d=Math.max(1,Math.round(Math.abs(ans)*(spread||.25)))+Math.floor(Math.random()*5);
+    set.add(ans+(Math.random()<.5?-d:d)+Math.floor(Math.random()*3));
+  }
+  return shuffle([...set].map(String));
+}
+function pairQuiz(kind,bank,promptFn,sub){
+  const p=pickUnused(kind,bank);
+  return {prompt:promptFn(p),sub,choices:choicesFor(p[1],bank.map(x=>x[1])),answer:p[1]};
+}
+const QUIZGEN={
+ ibukota:k=>{const p=pickUnused(k,BENDERA);
+   return {prompt:"Ibukota "+p.answer+" adalah…",sub:"Pilih yang benar.",
+     choices:choicesFor(p.capital,BENDERA.map(x=>x.capital)),answer:p.capital};},
+ matauang:k=>pairQuiz(k,PAIRS.matauang,p=>"Mata uang "+p[0]+" adalah…","Pilih yang benar."),
+ hewan:k=>pairQuiz(k,PAIRS.hewan,p=>p[0],"Hewan apa ini?"),
+ buah:k=>pairQuiz(k,PAIRS.buah,p=>p[0],"Buah atau sayur apa ini?"),
+ profesi:k=>pairQuiz(k,PAIRS.profesi,p=>p[0],"Profesi apa ini?"),
+ alatmusik:k=>pairQuiz(k,PAIRS.alatmusik,p=>p[0],"Alat musik apa ini?"),
+ kendaraan:k=>pairQuiz(k,PAIRS.kendaraan,p=>p[0],"Kendaraan apa ini?"),
+ olahraga:k=>pairQuiz(k,PAIRS.olahraga,p=>p[0],"Olahraga apa ini?"),
+ makanan:k=>pairQuiz(k,PAIRS.makanan,p=>p[0],"Makanan apa ini?"),
+ lawankata:k=>pairQuiz(k,PAIRS.lawankata,p=>"Lawan kata “"+p[0]+"” adalah…","Pilih yang benar."),
+ sinonim:k=>pairQuiz(k,PAIRS.sinonim,p=>"Persamaan kata “"+p[0]+"” adalah…","Pilih yang benar."),
+ singkatan:k=>pairQuiz(k,PAIRS.singkatan,p=>p[0]+" kepanjangannya…","Pilih yang benar."),
+ planet:k=>pairQuiz(k,PAIRS.planet,p=>p[0],"Pilih yang benar."),
+ organ:k=>pairQuiz(k,PAIRS.organ,p=>p[0],"Organ apa itu?"),
+ warnacampur:k=>pairQuiz(k,PAIRS.warnacampur,p=>p[0]+" jadi warna…","Pilih yang benar."),
+ peribahasa:k=>pairQuiz(k,PAIRS.peribahasa,p=>p[0],"Lengkapi peribahasanya."),
+ lirik:k=>pairQuiz(k,PAIRS.lirik,p=>p[0],"Lengkapi liriknya."),
+ benua:k=>pairQuiz(k,PAIRS.benua,p=>p[0]+" ada di benua…","Pilih yang benar."),
+ provinsi:k=>pairQuiz(k,PAIRS.provinsi,p=>"Ibukota provinsi "+p[0]+" adalah…","Pilih yang benar."),
+ pulau:k=>pairQuiz(k,PAIRS.pulau,p=>"Kota "+p[0]+" ada di pulau…","Pilih yang benar."),
+ sungai:k=>pairQuiz(k,PAIRS.sungai,p=>p[0]+" mengalir di…","Pilih yang benar."),
+ gunung:k=>pairQuiz(k,PAIRS.gunung,p=>p[0]+" ada di…","Pilih yang benar."),
+ pantun:k=>pairQuiz(k,PAIRS.pantun,p=>p[0],"Pilih kata penutup yang berima."),
+ ejaan:k=>{const p=pickUnused(k,PAIRS.ejaan);
+   const others=shuffle(PAIRS.ejaan.filter(x=>x!==p)).slice(0,2).map(x=>x[1]);
+   return {prompt:"Mana ejaan yang benar?",sub:"Pilih penulisan baku.",
+     choices:shuffle([p[0],p[1],...others]),answer:p[0]};},
+ benarsalah:k=>{const p=pickUnused(k,FAKTA);
+   return {prompt:p[0],sub:"Benar atau salah?",choices:["Benar","Salah"],
+     answer:p[1]?"Benar":"Salah"};},
+ matematika:()=>{const a=3+Math.floor(Math.random()*97),b=3+Math.floor(Math.random()*97);
+   const ops=[["+",a+b],["−",a-b],["×",a*(2+Math.floor(Math.random()*11))]];
+   const o=ops[Math.floor(Math.random()*ops.length)];
+   const ans=o[0]==="×"?a*(o[1]/a):o[1];
+   return {prompt:a+" "+o[0]+" "+(o[0]==="×"?o[1]/a:b)+" = ?",sub:"Hitung cepat.",
+     choices:numChoices(ans),answer:String(ans)};},
+ perkalian:()=>{const a=3+Math.floor(Math.random()*22),b=3+Math.floor(Math.random()*14);
+   return {prompt:a+" × "+b+" = ?",sub:"Perkalian kilat.",
+     choices:numChoices(a*b,.18),answer:String(a*b)};},
+ urutan:()=>{const start=1+Math.floor(Math.random()*40);
+   const step=2+Math.floor(Math.random()*9);
+   const seq=[0,1,2,3].map(i=>start+i*step);
+   const ans=start+4*step;
+   return {prompt:seq.join(", ")+", …",sub:"Angka berikutnya apa?",
+     choices:numChoices(ans,.15),answer:String(ans)};},
+ pecahan:()=>{const d=[2,4,5,8,10][Math.floor(Math.random()*5)];
+   const n=1+Math.floor(Math.random()*(d-1));
+   const whole=d*(2+Math.floor(Math.random()*9));
+   const ans=whole*n/d;
+   return {prompt:n+"/"+d+" dari "+whole+" = ?",sub:"Hitung pecahannya.",
+     choices:numChoices(ans,.3),answer:String(ans)};},
+ jam:()=>{const h=1+Math.floor(Math.random()*11),m=[0,15,30,45][Math.floor(Math.random()*4)];
+   const add=[15,30,45,60,90][Math.floor(Math.random()*5)];
+   const total=h*60+m+add,hh=Math.floor(total/60)%12||12,mm=total%60;
+   const fmt=(x,y)=>x+"."+String(y).padStart(2,"0");
+   const ans=fmt(hh,mm);
+   const opts=new Set([ans]);
+   while(opts.size<4){const t=total+[-60,-30,-15,15,30,60][Math.floor(Math.random()*6)];
+     opts.add(fmt(Math.floor(t/60)%12||12,((t%60)+60)%60));}
+   return {prompt:"Jam "+fmt(h,m)+" ditambah "+add+" menit jadi jam…",sub:"Baca jamnya.",
+     choices:shuffle([...opts]),answer:ans};},
+ kalender:()=>{const days=["Senin","Selasa","Rabu","Kamis","Jumat","Sabtu","Minggu"];
+   const i=Math.floor(Math.random()*7),add=1+Math.floor(Math.random()*20);
+   return {prompt:"Hari ini "+days[i]+". "+add+" hari lagi hari…",sub:"Hitung harinya.",
+     choices:choicesFor(days[(i+add)%7],days),answer:days[(i+add)%7]};},
+ hurufhilang:k=>{const bank=["kucing","buku","sekolah","gunung","sungai","pantai","bintang","bulan","matahari","pelangi","kelapa","mangga","durian","rambutan","semangka","anggur","stroberi","alpukat","pepaya","nanas","jendela","pintu","tangga","atap","dinding","lantai","kursi","meja","lemari","cermin","gitar","piano","biola","drum","seruling","trompet","kamera","telepon","komputer","sepeda","motor","kereta","pesawat","kapal","perahu","jembatan","stasiun","bandara","pelabuhan","pasar","warung","taman","hutan","danau","lembah","tebing","gua","pulau","karang","ombak","pasir","kerang","kepiting","udang","cumi","gurita","hiu","paus","lumba","penyu","buaya","ular","katak","kodok","cicak","nyamuk","lebah","semut","kupu","capung","belalang","jengkerik","tikus","kelinci","hamster","tupai","rusa","kijang","badak","gajah","jerapah","zebra","singa","harimau","macan","serigala","rubah","beruang","panda","koala","kanguru","penguin","elang","merak","flamingo","angsa","bebek","ayam","kambing","domba","sapi","kerbau","kuda","keledai"];
+   const w=pickUnused(k,bank);
+   const pos=1+Math.floor(Math.random()*(w.length-2));
+   const shown=w.slice(0,pos)+"_"+w.slice(pos+1);
+   const opts=new Set([w[pos]]);
+   while(opts.size<4)opts.add("abcdefghijklmnopqrstuvwxyz"[Math.floor(Math.random()*26)]);
+   return {prompt:shown,sub:"Huruf apa yang hilang? Kata lengkapnya "+w.length+" huruf.",
+     choices:shuffle([...opts]),answer:w[pos],note:"Kata lengkapnya: "+w};},
+};
 function freshState(){
-  return {phase:"lobby",mode:"mix",round:0,total:6,scores:{R:0,N:0},drawer:"R",
+  return {phase:"lobby",mode:"mix",round:0,total:20,scores:{R:0,N:0},drawer:"R",
     ready:{R:false,N:false},pattern:"",hints:0,deadline:0,used:{},feed:[],
     lastWord:"",lastText:"",lastHand:"",q:null,kind:null};
 }
@@ -648,7 +844,7 @@ function paintFeed(){
   if(nearBottom)el.scrollTop=el.scrollHeight;
 }
 function paintScores(){
-  const live=(S.kind==="pukul"&&S.phase==="playing"&&S.q&&S.q.pts)?S.q.pts:{R:0,N:0};
+  const live=(["pukul","tembak"].includes(S.kind)&&S.phase==="playing"&&S.q&&S.q.pts)?S.q.pts:{R:0,N:0};
   $("scoreR").querySelector("b").textContent=S.scores.R+live.R;
   $("scoreN").querySelector("b").textContent=S.scores.N+live.N;
   $("roundNum").textContent=S.round?Math.min(S.round,S.total)+"/"+S.total:"–";
@@ -658,7 +854,8 @@ function paintScores(){
 }
 function paintModes(){
   const grid=$("modeGrid");grid.innerHTML="";
-  MODES.forEach(m=>{
+  const q=($("modeSearch")?$("modeSearch").value:"").toLowerCase();
+  MODES.filter(m=>!q||m.name.toLowerCase().includes(q)||m.desc.toLowerCase().includes(q)).forEach(m=>{
     const b=document.createElement("button");
     b.className="mode"+(m.wide?" wide":"")+(S.mode===m.id?" sel":"");
     b.innerHTML='<span class="no">'+m.no+" · "+m.total+' ronde</span><b>'+m.name+"</b><span>"+m.desc+"</span>";
@@ -684,6 +881,11 @@ function paintPresence(){
       (S.ready.R&&S.ready.N)?"Berdua siap. Mulai…":
       (S.ready[me]?"Kamu sudah siap. Nunggu dia tekan siap. ("+modeName+")":
         "Dia sudah di sini. Tekan siap kalau berani. ("+modeName+")");
+    /* tombol siap selalu diturunkan dari state, bukan sisa klik sebelumnya:
+       balik ke lobby (rematch/balik lobby/dia keluar) tidak boleh ninggalin
+       tombol nyangkut disabled padahal pemain belum siap */
+    $("readyBtn").disabled=!!S.ready[me];
+    $("readyBtn").textContent=S.ready[me]?"Siap. Nunggu dia…":"Aku siap";
   }
 }
 function send(type,payload){
@@ -790,12 +992,12 @@ function enterRoom(code,who){
 <script>
 /* ================= alur ronde ================= */
 function kindForRound(){
-  return S.mode==="mix"?MIX[(S.round-1)%MIX.length]:S.mode;
+  return S.mode==="mix"?(S.mixOrder&&S.mixOrder[S.round-1])||MIX[(S.round-1)%MIX.length]:S.mode;
 }
 function startMatch(){
   const total=MODES.find(m=>m.id===S.mode).total;
   S={...freshState(),mode:S.mode,total,phase:"starting",round:1,ready:{R:true,N:true},
-     used:S.used||{},feed:S.feed||[]};
+     used:S.used||{},feed:S.feed||[],mixOrder:shuffle([...MIX])};
   strokes=[];secret="";hostAnswer=null;myAnswer=null;
   send("state",{state:S,strokes:[]});
   saveSnapshot();startRound();
@@ -854,7 +1056,45 @@ function makeQuestion(){
        min:p.min,max:p.max};
     hostAnswer={price:p.price};
   }
-  if(kind==="suit"){
+  if(QUIZGEN[kind]){
+    const g=QUIZGEN[kind](kind);
+    q={kind,prompt:g.prompt,sub:g.sub,choices:g.choices};
+    hostAnswer={answer:g.answer,note:g.note||""};
+  }else if(kind==="xoxo"){
+    q={kind,prompt:"XOXO",sub:"Gantian isi kotak. Tiga berderet menang.",
+       board:Array(9).fill(""),turn:S.round%2===1?"R":"N",done:null};
+    hostAnswer={};
+  }else if(kind==="panco"){
+    q={kind,prompt:"Adu panco tap!",sub:"Tap tombolnya secepat mungkin. Bar penuh duluan menang.",
+       prog:{R:0,N:0},goal:60};
+    hostAnswer={};
+  }else if(kind==="dadu"){
+    q={kind,prompt:"Adu dadu",sub:"Lempar dadumu. Angka lebih besar menang.",choices:["🎲 Lempar dadu"]};
+    hostAnswer={};
+  }else if(kind==="kartu"){
+    q={kind,prompt:"Kartu tinggi",sub:"Ambil satu kartu. Yang lebih tinggi menang.",choices:["🃏 Ambil kartu"]};
+    hostAnswer={};
+  }else if(kind==="tebakangka"){
+    q={kind,prompt:"Angka rahasia 1–100",sub:"Ketik tebakanmu. Yang paling dekat menang."};
+    hostAnswer={num:1+Math.floor(Math.random()*100)};
+  }else if(kind==="ketik"){
+    const bank=["aku sayang kamu","jangan ngambek ya","makan dulu sana","tidur yang nyenyak","semangat kerjanya","hati hati di jalan","jangan lupa minum","kamu cantik hari ini","besok kita main lagi","aku kangen banget","jangan begadang terus","selamat pagi sayang","mimpi indah ya","kamu hebat banget","peluk jauh dulu","jangan lupa sarapan","istirahat yang cukup","aku bangga sama kamu","tetap semangat ya","sampai jumpa besok"];
+    const phrase=pickUnused(kind,bank);
+    q={kind,prompt:"“"+phrase+"”",sub:"Ketik persis seperti itu. Siapa cepat dia dapat."};
+    hostAnswer={answer:phrase};
+  }else if(kind==="simon"){
+    const cols=["merah","kuning","hijau","biru"];
+    const seq=Array.from({length:5},()=>cols[Math.floor(Math.random()*4)]);
+    q={kind,prompt:"Ikuti pola",sub:"Ingat urutan warnanya, terus pencet tombol warna sesuai urutan.",
+       seq};
+    hostAnswer={answer:seq.join(",")};
+  }else if(kind==="memori"){
+    const faces=["🐱","⭐","❤️","🍓","🎸","🌙"];
+    const cards=shuffle([...faces,...faces]);
+    q={kind,prompt:"Memori pasangan",sub:"Gantian balik dua kartu. Pasangan sama dapat +20 dan lanjut giliran.",
+       cards,open:[],matched:[],turn:S.round%2===1?"R":"N",pts:{R:0,N:0},lock:false};
+    hostAnswer={};
+  }else if(kind==="suit"){
     q={kind,prompt:"Suit!",sub:"Pilih diam-diam. Batu kalahkan gunting, gunting kalahkan kertas, kertas kalahkan batu.",
        choices:["✊ Batu","✌️ Gunting","✋ Kertas"]};
     hostAnswer={};
@@ -869,8 +1109,8 @@ function makeQuestion(){
        chain:[start],turn:S.round%2===1?"R":"N",pts:{R:0,N:0},done:null};
     hostAnswer={};
   }
-  if(kind==="pukul"){
-    q={kind,prompt:"Pukul yang muncul!",sub:"Kucing +10, bintang +20, bom −15. Yang duluan mukul yang dapat poinnya."};
+  if(["pukul","tembak"].includes(kind)){
+    q={kind,prompt:kind==="tembak"?"Tembak targetnya!":"Pukul yang muncul!",sub:kind==="tembak"?"Target +15, bebek +25, bom −15. Yang duluan nembak yang dapat poinnya.":"Kucing +10, bintang +20, bom −15. Yang duluan mukul yang dapat poinnya."};
     hostAnswer={};
     q.pts={R:0,N:0};
   }
@@ -880,14 +1120,14 @@ function makeQuestion(){
   feed("<b>Ronde "+S.round+"</b> · "+KIND_LABEL[kind]);
   send("question",{state:S});
   saveSnapshot();applyState();
-  if(kind==="pukul")startSpawner();
+  if(["pukul","tembak"].includes(kind))startSpawner();
 }
 function startSpawner(){
   clearInterval(spawnInt);
   if(me!=="R")return;
   spawnSeq=0;
   const spawn=()=>{
-    if(!S||S.kind!=="pukul"||S.phase!=="playing"||paused)return;
+    if(!S||!["pukul","tembak"].includes(S.kind)||S.phase!=="playing"||paused)return;
     const roll=Math.random();
     const type=roll<0.16?"bomb":roll<0.42?"star":"cat";
     const hole=Math.floor(Math.random()*9);
@@ -898,20 +1138,20 @@ function startSpawner(){
     setTimeout(()=>{delete activeTargets[id];hideTarget(id);send("despawn",{id});},1150);
   };
   spawn();
-  spawnInt=setInterval(spawn,720);
+  spawnInt=setInterval(spawn,S.kind==="tembak"?540:720);
 }
 function showTarget(id,hole,type){
   const el=document.querySelector('.hole[data-hole="'+hole+'"]');
   if(!el)return;
   el.classList.add("up");el.dataset.target=id;el.dataset.type=type;
-  el.querySelector(".target").textContent=type==="bomb"?"💣":type==="star"?"⭐":"🐱";
+  el.querySelector(".target").textContent=type==="bomb"?"💣":S&&S.kind==="tembak"?(type==="star"?"🦆":"🎯"):type==="star"?"⭐":"🐱";
 }
 function hideTarget(id){
   const el=document.querySelector('.hole[data-target="'+id+'"]');
   if(el){el.classList.remove("up","hit","bombhit");delete el.dataset.target;}
 }
 function tapHole(el){
-  if(!S||S.kind!=="pukul"||S.phase!=="playing"||paused)return;
+  if(!S||!["pukul","tembak"].includes(S.kind)||S.phase!=="playing"||paused)return;
   const id=+el.dataset.target;if(!id)return;
   el.classList.remove("up");
   if(me==="R")recordHit("R",id);
@@ -922,7 +1162,7 @@ function recordHit(who,id){
   const t=activeTargets[id];
   if(!t||t.claimed)return;
   t.claimed=true;
-  const pts=t.type==="bomb"?-15:t.type==="star"?20:10;
+  const pts=t.type==="bomb"?-15:S.kind==="tembak"?(t.type==="star"?25:15):t.type==="star"?20:10;
   S.q.pts[who]+=pts;
   send("hit_done",{id,who,pts,scores:S.q.pts});
   applyHitDone(id,who,pts,S.q.pts);
@@ -963,6 +1203,21 @@ function recordAnswer(who,value,elapsed){
   restoreHostAnswer();
   if(S.q.answers[who]!==undefined)return;
   S.q.answers[who]=value;S.q.times[who]=elapsed;
+  if(S.kind==="dadu"||S.kind==="kartu"){
+    S.q.answers[who]=S.kind==="dadu"?1+Math.floor(Math.random()*6):2+Math.floor(Math.random()*13);
+    feed("<b>"+who+"</b> sudah "+(S.kind==="dadu"?"lempar dadu":"ambil kartu")+".");
+    send("feed_only",{feed:S.feed});saveSnapshot();
+    if(S.q.answers.R!==undefined&&S.q.answers.N!==undefined)revealQuiz(null);
+    return;
+  }
+  if(S.kind==="ketik"){
+    if(norm(value)===norm(hostAnswer.answer)){S.q.answers[who]=value;revealQuiz(who);return;}
+    feed("<b>"+who+"</b> ngetik: "+escapeHtml(value)+" — belum persis.");
+    send("feed_only",{feed:S.feed});
+    if(who==="R"){$("answerNote").textContent="Belum persis. Coba lagi.";myAnswer=null;paintQuiz();}
+    else send("emoji_wrong",{});
+    saveSnapshot();return;
+  }
   if(S.kind==="emoji"){
     const ok=emojiCorrect(value);
     if(ok){revealQuiz(who);return;}
@@ -1011,6 +1266,57 @@ function recordSambung(who,word){
   send("state",{state:S,strokes:[]});
   saveSnapshot();applyState();
 }
+function recordCell(who,i){
+  if(me!=="R"||!S.q||S.phase!=="playing"||S.kind!=="xoxo")return;
+  const q=S.q;
+  if(q.done||who!==q.turn||q.board[i])return;
+  q.board[i]=who;
+  const lines=[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
+  const win=lines.some(l=>l.every(x=>q.board[x]===who));
+  if(win){q.done=who+" menang XOXO";q.winner=who;}
+  else if(q.board.every(c=>c)){q.done="Seri, papan penuh";q.winner=null;}
+  else q.turn=who==="R"?"N":"R";
+  send("state",{state:S,strokes:[]});saveSnapshot();applyState();
+  if(q.done)setTimeout(()=>revealQuiz(null),700);
+}
+function recordPanco(who){
+  if(me!=="R"||!S.q||S.phase!=="playing"||S.kind!=="panco")return;
+  const q=S.q;
+  q.prog[who]=Math.min(q.goal,q.prog[who]+1);
+  send("panco_prog",{prog:q.prog});
+  paintPanco(q.prog);
+  if(q.prog[who]>=q.goal){q.winner=who;revealQuiz(null);}
+}
+function paintPanco(prog){
+  ["R","N"].forEach(who=>{const el=$("panco"+who);
+    if(el&&S.q)el.style.width=(prog[who]/S.q.goal*100)+"%";});
+}
+function recordFlip(who,i){
+  if(me!=="R"||!S.q||S.phase!=="playing"||S.kind!=="memori")return;
+  const q=S.q;
+  if(q.lock||who!==q.turn||q.open.includes(i)||q.matched.includes(i))return;
+  q.open.push(i);
+  if(q.open.length===2){
+    const[a,b]=q.open;
+    if(q.cards[a]===q.cards[b]){
+      q.matched.push(a,b);q.pts[who]+=20;q.open=[];
+      feed("<b>"+who+"</b> dapat pasangan "+q.cards[a]+" (+20)");
+      if(q.matched.length===q.cards.length){
+        send("state",{state:S,strokes:[]});saveSnapshot();applyState();
+        setTimeout(()=>revealQuiz(null),700);return;
+      }
+    }else{
+      q.lock=true;
+      send("state",{state:S,strokes:[]});saveSnapshot();applyState();
+      setTimeout(()=>{
+        q.open=[];q.lock=false;q.turn=who==="R"?"N":"R";
+        send("state",{state:S,strokes:[]});saveSnapshot();applyState();
+      },900);
+      return;
+    }
+  }
+  send("state",{state:S,strokes:[]});saveSnapshot();applyState();
+}
 function emojiCorrect(value){
   if(!hostAnswer)return false;
   const g=norm(value);
@@ -1024,7 +1330,7 @@ function revealQuiz(emojiWinner){
   restoreHostAnswer();
   const kind=S.kind,q=S.q,pts={R:0,N:0};let detail="",title="",hand="";
   const speedBonus=who=>Math.max(0,Math.round(40*(1-(q.times[who]||TIMES[kind])/TIMES[kind])));
-  if(kind==="bahasa"||kind==="bendera"){
+  if(kind==="bahasa"||kind==="bendera"||QUIZGEN[kind]){
     title=hostAnswer.answer;hand="jawabannya";
     ["R","N"].forEach(who=>{
       const ok=q.answers[who]===hostAnswer.answer;
@@ -1059,7 +1365,51 @@ function revealQuiz(emojiWinner){
     detail=breakdown(pts,who=>dist[who]===undefined?"nggak jawab":
       "meleset "+(dist[who]<1?Math.round(dist[who]*1000)+" m":Math.round(dist[who])+" km"));
   }
-  if(kind==="suit"){
+  if(kind==="xoxo"){
+    if(q.winner)pts[q.winner]=100;
+    else if(q.done){pts.R=30;pts.N=30;}
+    title=q.done||"XOXO belum selesai";hand="xoxo";
+    detail=breakdown(pts,who=>who===q.winner?"tiga berderet":q.done?"seri":"—");
+  }else if(kind==="panco"){
+    const w=q.winner||(q.prog.R===q.prog.N?null:q.prog.R>q.prog.N?"R":"N");
+    if(w)pts[w]=100;else{pts.R=30;pts.N=30;}
+    title=w?w+" menang panco":"Seri";hand="adu panco tap";
+    detail=breakdown(pts,who=>q.prog[who]+" tap");
+  }else if(kind==="dadu"||kind==="kartu"){
+    const names={11:"J",12:"Q",13:"K",14:"As"};
+    const label=v=>v===undefined?"nggak main":kind==="dadu"?"dadu "+v:"kartu "+(names[v]||v);
+    const a=q.answers.R,b=q.answers.N;
+    if(a&&b&&a===b){pts.R=30;pts.N=30;}
+    else if(a&&(!b||a>b))pts.R=100;
+    else if(b&&(!a||b>a))pts.N=100;
+    title=label(a)+"  vs  "+label(b);hand=KIND_LABEL[kind].toLowerCase();
+    detail=breakdown(pts,who=>label(q.answers[who]));
+  }else if(kind==="tebakangka"){
+    title="Angkanya "+hostAnswer.num;hand="tebak angka";
+    ["R","N"].forEach(who=>{
+      const v=parseInt(q.answers[who],10);
+      if(!isNaN(v))pts[who]=Math.max(0,100-Math.abs(v-hostAnswer.num));
+    });
+    detail=breakdown(pts,who=>q.answers[who]===undefined?"nggak jawab":"tebak "+escapeHtml(String(q.answers[who])));
+  }else if(kind==="ketik"){
+    title=hostAnswer.answer;hand=emojiWinner?emojiWinner+" paling cepat ngetik":"nggak ada yang persis";
+    if(emojiWinner)pts[emojiWinner]=60+speedBonus(emojiWinner);
+    detail=breakdown(pts,who=>who===emojiWinner?"ketik persis duluan":"—");
+  }else if(kind==="simon"){
+    title=q.seq.join(" → ");hand="ikuti pola";
+    ["R","N"].forEach(who=>{
+      const mine=(q.answers[who]||"").split(",");
+      let ok=0;while(ok<5&&mine[ok]===q.seq[ok])ok++;
+      pts[who]=ok*20;
+      if(q.answers[who]===hostAnswer.answer)pts[who]+=speedBonus(who);
+    });
+    detail=breakdown(pts,who=>q.answers[who]===undefined?"nggak jawab":
+      q.answers[who]===hostAnswer.answer?"pola persis":"pola meleset");
+  }else if(kind==="memori"){
+    pts.R=q.pts.R;pts.N=q.pts.N;
+    title="Memori pasangan selesai";hand="memori";
+    detail=breakdown(pts,who=>(q.pts[who]/20)+" pasangan");
+  }else if(kind==="suit"){
     const beats={"✊ Batu":"✌️ Gunting","✌️ Gunting":"✋ Kertas","✋ Kertas":"✊ Batu"};
     const a=q.answers.R,b=q.answers.N;
     title=(a||"—")+"  vs  "+(b||"—");
@@ -1081,10 +1431,10 @@ function revealQuiz(emojiWinner){
     hand=q.done||"sambung kata selesai";
     detail=breakdown(pts,who=>q.pts[who]+" poin kata"+(who===q.doneWho?" + bonus 50":""));
   }
-  if(kind==="pukul"){
+  if(["pukul","tembak"].includes(kind)){
     pts.R=q.pts.R;pts.N=q.pts.N;
-    title="Pukul-Pukul selesai";
-    hand=pts.R===pts.N?"seri, sama-sama cepat":(pts.R>pts.N?"R lebih cepat":"N lebih cepat");
+    title=KIND_LABEL[kind]+" selesai";
+    hand=pts.R===pts.N?"seri, sama-sama cepat":(pts.R>pts.N?"R lebih jago":"N lebih jago");
     detail=breakdown(pts,who=>"poin pukulan ronde ini");
     clearInterval(spawnInt);
   }
@@ -1161,7 +1511,7 @@ function applyState(){
     requestAnimationFrame(renderCanvas);
   }
   if(!isDraw&&S.q&&(S.phase==="playing"||S.phase==="result")){
-    if(["pukul","cepat","sambung"].includes(S.kind)&&S.phase==="result")$("quizBox").classList.add("hidden");
+    if(["pukul","tembak","cepat","sambung","xoxo","memori","panco"].includes(S.kind)&&S.phase==="result")$("quizBox").classList.add("hidden");
     else paintQuiz();
   }
   if(S.phase==="result"){
@@ -1196,7 +1546,7 @@ function paintQuiz(){
   media.innerHTML="";extra.innerHTML="";area.innerHTML="";choices.innerHTML="";
   choices.classList.add("hidden");
 
-  if(S.kind==="pukul"){
+  if(["pukul","tembak"].includes(S.kind)){
     extra.innerHTML='<div class="livescore"><span id="liveR">R '+(q.pts?q.pts.R:0)+
       '</span><span id="liveN">N '+(q.pts?q.pts.N:0)+'</span></div>';
     area.innerHTML='<div class="holes">'+
@@ -1242,6 +1592,71 @@ function paintQuiz(){
         speechSynthesis.cancel();speechSynthesis.speak(u);
       }catch(e){floatNote("suara nggak tersedia");}
     };
+  }
+  if(S.kind==="xoxo"){
+    extra.innerHTML='<p class="note center">'+(q.done?escapeHtml(q.done):
+      me===q.turn?"Giliranmu, isi satu kotak.":"Giliran "+q.turn+", tunggu yaa.")+"</p>";
+    area.innerHTML='<div class="xoxo">'+q.board.map((c,i)=>
+      '<button data-cell="'+i+'" class="'+(c==="N"?"n":"")+'">'+(c==="R"?"✕":c==="N"?"○":"")+"</button>").join("")+"</div>";
+    area.querySelectorAll("[data-cell]").forEach(b=>b.onclick=()=>{
+      const i=+b.dataset.cell;
+      if(me==="R")recordCell("R",i);else send("cell",{i});
+    });
+    return;
+  }
+  if(S.kind==="panco"){
+    extra.innerHTML=["R","N"].map(who=>'<div class="small"><b>'+who+'</b> '+q.prog[who]+"/"+q.goal+
+      '</div><div class="pancobar"><i id="panco'+who+'" style="width:'+(q.prog[who]/q.goal*100)+
+      '%;background:'+(who==="R"?"var(--yellow)":"var(--pink)")+'"></i></div>').join("");
+    area.innerHTML='<button class="bigbtn" id="pancoBtn">TAP TAP TAP!</button>';
+    const b=$("pancoBtn");
+    b.addEventListener("pointerdown",e=>{e.preventDefault();
+      if(me==="R")recordPanco("R");else send("panco_tap",{});});
+    return;
+  }
+  if(S.kind==="memori"){
+    extra.innerHTML='<div class="livescore"><span>R '+q.pts.R+'</span><span>N '+q.pts.N+'</span></div>'+
+      '<p class="note center">'+(me===q.turn?"Giliranmu, balik dua kartu.":"Giliran "+q.turn+".")+"</p>";
+    area.innerHTML='<div class="memori">'+q.cards.map((c,i)=>{
+      const shown=q.open.includes(i)||q.matched.includes(i);
+      return '<button data-flip="'+i+'" class="'+(q.matched.includes(i)?"done":"")+'">'+(shown?c:"♥")+"</button>";
+    }).join("")+"</div>";
+    area.querySelectorAll("[data-flip]").forEach(b=>b.onclick=()=>{
+      const i=+b.dataset.flip;
+      if(me==="R")recordFlip("R",i);else send("flip",{i});
+    });
+    return;
+  }
+  if(S.kind==="simon"&&S.phase==="playing"){
+    const cmap={merah:"#d64550",kuning:"#e3b505",hijau:"#2f9e44",biru:"#1971c2"};
+    extra.innerHTML='<div class="seqdots">'+q.seq.map(c=>'<i style="background:'+cmap[c]+'"></i>').join("")+"</div>"+
+      '<p class="note center" id="simonNote">'+(myAnswer!==null?"Sudah terkirim. Nunggu dia…":"Pencet 5 warna sesuai urutan di atas.")+"</p>";
+    area.innerHTML='<div class="simonrow">'+Object.keys(cmap).map(c=>
+      '<button data-col="'+c+'" style="background:'+cmap[c]+'" aria-label="'+c+'"></button>').join("")+"</div>";
+    let mine=[];
+    area.querySelectorAll("[data-col]").forEach(b=>b.onclick=()=>{
+      if(myAnswer!==null)return;
+      mine.push(b.dataset.col);
+      $("simonNote").textContent="Urutanmu: "+mine.join(" → ");
+      if(mine.length===5)submitAnswer(mine.join(","));
+    });
+    return;
+  }
+  if((S.kind==="tebakangka"||S.kind==="ketik")&&S.phase==="playing"){
+    area.innerHTML='<div class="row"><input type="text" id="emojiInput" placeholder="'+
+      (S.kind==="tebakangka"?"Angka 1-100":"Ketik persis frasanya")+'" autocomplete="off" enterkeyhint="send">'+
+      '<button class="btn pink" id="emojiBtn" style="flex:0 0 104px;margin:0">Kirim</button></div>';
+    const go=()=>{
+      const v=$("emojiInput").value.trim();if(!v)return;
+      $("emojiInput").value="";
+      if(S.kind==="ketik"){
+        if(me==="R"){myAnswer=v;recordAnswer("R",v,TIMES.ketik-Math.max(0,S.deadline-now()));}
+        else send("answer",{value:v,elapsed:TIMES.ketik-Math.max(0,S.deadline-now())});
+      }else submitAnswer(v);
+    };
+    $("emojiBtn").onclick=go;
+    $("emojiInput").addEventListener("keydown",e=>{if(e.key==="Enter")go();});
+    return;
   }
   if(S.kind==="cepat"&&S.phase==="playing"){
     const go=now()>=q.goAt;
@@ -1499,6 +1914,14 @@ function onEvent(m){
       $("lobbyNote").textContent=m.from+" keluar dari arena. Kirim link lagi kalau mau main lagi.";
       floatNote(m.from+" keluar");
       break;
+    case "cell":
+      if(me==="R")recordCell(m.from,m.i);break;
+    case "flip":
+      if(me==="R")recordFlip(m.from,m.i);break;
+    case "panco_tap":
+      if(me==="R")recordPanco(m.from);break;
+    case "panco_prog":
+      if(S.q)S.q.prog=m.prog;paintPanco(m.prog);break;
     case "tap":
       if(me==="R")recordTap(m.from);break;
     case "sambung_word":
@@ -1652,6 +2075,7 @@ function makeCode(){
   return c;
 }
 $("createBtn").onclick=()=>enterRoom(makeCode(),"R");
+$("modeSearch").addEventListener("input",paintModes);
 $("joinBtn").onclick=()=>{
   const code=$("joinCode").value.trim().toUpperCase();
   if(code.length<4){$("homeNote").textContent="Kodenya kurang panjang itu.";return;}
